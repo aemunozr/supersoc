@@ -1,0 +1,31 @@
+{
+  "name": "Verdadero positivo benigno: herramienta administrativa firmada usada por TI",
+  "input": "EDR: PsExec.exe ejecutado en el equipo SRV-SIM-02 por la cuenta sim.admin. Detección 'Lateral movement tool'.",
+  "expected_classification": "BENIGN_TRUE_POSITIVE",
+  "expected_stop_reason": "resolved",
+  "responses": [
+    {
+      "status": "ok",
+      "tool_calls": [
+        {"tool_id": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "status": "completed", "input_excerpt": "{\"tool_name\": \"falcon_search_detections\"}"},
+        {"tool_id": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "status": "completed", "input_excerpt": "{\"tool_name\": \"falcon_search_ngsiem\"}"}
+      ],
+      "output": {
+        "evidence": [
+          {"kind": "observed", "source": "input", "summary": "PsExec ejecutado en SRV-SIM-02 por sim.admin"},
+          {"kind": "observed", "source": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "summary": "PsExec firmado por Microsoft, lanzado desde el servidor de gestión de TI en horario laboral"},
+          {"kind": "observed", "source": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "summary": "sim.admin ejecuta la misma tarea cada semana en los mismos servidores desde hace seis meses"}
+        ],
+        "hypotheses": [
+          {"statement": "Administración legítima de TI", "supporting": [1, 2], "status": "supported"},
+          {"statement": "Movimiento lateral de un atacante con credenciales robadas", "contradicting": [1, 2], "status": "refuted"}
+        ],
+        "attack_techniques": [{"id": "T1569.002", "name": "Service Execution", "rationale": "PsExec crea un servicio remoto"}],
+        "classification": "BENIGN_TRUE_POSITIVE", "severity": "informational", "confidence": "medium",
+        "confidence_rationale": "La detección es correcta, pero el patrón histórico y el origen corresponden a TI",
+        "recommendations": ["Confirmar con TI la tarea semanal y documentar una excepción acotada"],
+        "decision": "resolve"
+      }
+    }
+  ]
+}

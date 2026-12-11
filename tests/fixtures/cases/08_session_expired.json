@@ -1,0 +1,10 @@
+{
+  "name": "Sesión de kiro-cli caducada: cierre controlado sin reintentos",
+  "input": "Alerta: inicio de sesión desde un país inusual para la cuenta sim.user.",
+  "expected_classification": "INCONCLUSIVE",
+  "expected_stop_reason": "auth_error",
+  "expected_limitation": "kiro-cli login",
+  "responses": [
+    {"status": "auth_error", "error": "Kiro CLI no tiene sesión iniciada. Ejecuta: kiro-cli login"}
+  ]
+}

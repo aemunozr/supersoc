@@ -1,0 +1,46 @@
+{
+  "name": "Escalado a N2: adjunto que requiere análisis estático",
+  "input": "Correo: adjunto factura.zip enviado a 40 usuarios desde billing@example.net. El SHA256 del adjunto es 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.",
+  "expected_classification": "TRUE_POSITIVE",
+  "expected_stop_reason": "resolved",
+  "responses": [
+    {
+      "status": "ok",
+      "tool_calls": [{"tool_id": "@exposure-hunting/cisco-email/find_phishing_campaign_impact", "status": "completed"}],
+      "output": {
+        "evidence": [
+          {"kind": "observed", "source": "input", "summary": "Adjunto factura.zip enviado a 40 usuarios"},
+          {"kind": "observed", "source": "@exposure-hunting/cisco-email/find_phishing_campaign_impact", "summary": "40 correos entregados, ninguno en cuarentena"}
+        ],
+        "hypotheses": [
+          {"statement": "Campaña de phishing con adjunto malicioso", "supporting": [0, 1], "status": "open"},
+          {"statement": "Factura legítima de un proveedor", "status": "open"}
+        ],
+        "classification": "INCONCLUSIVE", "severity": "medium", "confidence": "low",
+        "confidence_rationale": "Hace falta analizar el contenido del adjunto",
+        "decision": "escalate_n2",
+        "message": {"type": "escalation", "content": "Analizar estáticamente el adjunto factura.zip", "evidence_refs": [0, 1]}
+      }
+    },
+    {
+      "status": "ok",
+      "tool_calls": [{"tool_id": "@static-analysis/remnux/analyze_file", "status": "completed"}],
+      "output": {
+        "evidence": [
+          {"kind": "observed", "source": "@static-analysis/remnux/analyze_file", "summary": "El ZIP contiene un .lnk que ejecuta mshta contra una URL externa"}
+        ],
+        "hypotheses": [
+          {"statement": "Campaña de phishing con adjunto malicioso", "supporting": [0], "status": "supported"},
+          {"statement": "Factura legítima de un proveedor", "contradicting": [0], "status": "refuted"}
+        ],
+        "attack_techniques": [{"id": "T1566.001", "name": "Spearphishing Attachment", "rationale": "Adjunto con LNK malicioso"}],
+        "classification": "TRUE_POSITIVE", "severity": "high", "confidence": "high",
+        "confidence_rationale": "El análisis estático muestra una cadena de ejecución maliciosa",
+        "decision": "resolve",
+        "scope": "40 destinatarios; no se observó ejecución todavía",
+        "impact": "Posible ejecución de código si un usuario abre el adjunto",
+        "response_actions": ["Retirar los 40 correos de los buzones", "Bloquear billing@example.net"]
+      }
+    }
+  ]
+}

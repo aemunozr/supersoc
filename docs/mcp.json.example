@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "soc-workforce": {
+      "command": ".venv\\Scripts\\python.exe",
+      "args": ["src\\server.py"],
+      "disabled": false
+    }
+  }
+}

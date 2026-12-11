@@ -1,0 +1,26 @@
+{
+  "name": "Herramienta denegada: el agente cita un resultado que no obtuvo",
+  "input": "DNS: el equipo HOST-SIM-04 resolvió update-check.example.org 300 veces en una hora.",
+  "expected_classification": "INCONCLUSIVE",
+  "expected_stop_reason": "resolved",
+  "expected_limitation": "fue denegada",
+  "responses": [
+    {
+      "status": "ok",
+      "tool_calls": [{"tool_id": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "status": "denied"}],
+      "output": {
+        "evidence": [
+          {"kind": "observed", "source": "input", "summary": "300 resoluciones de update-check.example.org en una hora"},
+          {"kind": "observed", "source": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "summary": "El proceso que resuelve es el actualizador del navegador"}
+        ],
+        "hypotheses": [
+          {"statement": "Actualizador legítimo con reintentos", "supporting": [1], "status": "supported"},
+          {"statement": "Beaconing de malware", "contradicting": [1], "status": "refuted"}
+        ],
+        "classification": "FALSE_POSITIVE", "severity": "low", "confidence": "medium",
+        "confidence_rationale": "El proceso es el actualizador del navegador",
+        "decision": "resolve"
+      }
+    }
+  ]
+}

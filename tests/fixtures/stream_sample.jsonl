@@ -1,0 +1,14 @@
+{"type":"runStarted","data":{"payloadSchema":"acp","acpProtocolVersion":1,"engine":"v3"}}
+{"type":"sandboxStatus","data":{"sessionId":"sess_test","status":"disabled"}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call","toolCallId":"call_load","title":"Tool Load","status":"in_progress","rawInput":{"id":"plugin::x"}}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call_update","toolCallId":"call_load","status":"completed","title":"Tool Load"}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call","toolCallId":"call_1","title":"@static-analysis/remnux-docs/searchDocumentation","rawInput":{"query":"pdfid"}}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call_update","toolCallId":"call_1","status":"completed","title":"@static-analysis/remnux-docs/searchDocumentation","rawOutput":{"result":"pdfid.py"}}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call","toolCallId":"call_2","title":"@threat-intelligence/gti-agentic/ask_gti_agent","rawInput":{"query":"8.8.8.8"}}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call_update","toolCallId":"call_2","status":"failed","title":"@threat-intelligence/gti-agentic/ask_gti_agent","rawOutput":{"message":"The user rejected this tool call: this non-interactive run does not allow this call."}}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call","toolCallId":"call_3","title":"@static-analysis/remnux-docs/getPage","rawInput":{"url":"https://docs.remnux.org/x"}}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"tool_call_update","toolCallId":"call_3","status":"failed","title":"@static-analysis/remnux-docs/getPage","rawOutput":{"message":"HTTP 503"}}}}
+{"type":"sessionUpdate","data":{"sessionId":"sess_test","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Resultado"}}}}
+línea que no es JSON
+{"type":"metadata","data":{"sessionId":"sess_test","meteringUsage":[{"value":0.0426,"unit":"credit","unitPlural":"credits"}],"turnDurationMs":9621,"contextUsagePercentage":2.9}}
+{"type":"runFinished","data":{"sessionId":"sess_test","status":"success","stopReason":"end_turn","finalText":"Resultado final","finalTextTruncated":false}}

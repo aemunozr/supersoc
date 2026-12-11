@@ -1,0 +1,26 @@
+{
+  "name": "Falso positivo propuesto solo por reputación: el sistema debe dejarlo inconcluso",
+  "input": "Firewall: conexión desde 10.20.0.15 a 198.51.100.7:8443 marcada como sospechosa por la firma 'Suspicious TLS'.",
+  "expected_classification": "INCONCLUSIVE",
+  "expected_stop_reason": "resolved",
+  "expected_limitation": "sin evidencia observada distinta de la reputación",
+  "responses": [
+    {
+      "status": "ok",
+      "tool_calls": [{"tool_id": "@threat-intelligence/gti-agentic/ask_gti_agent", "status": "completed"}],
+      "output": {
+        "evidence": [
+          {"kind": "observed", "source": "input", "summary": "Conexión TLS a 198.51.100.7:8443 marcada por firma genérica"},
+          {"kind": "observed", "source": "@threat-intelligence/gti-agentic/ask_gti_agent", "summary": "198.51.100.7 sin detecciones en GTI", "is_reputation": true}
+        ],
+        "hypotheses": [
+          {"statement": "Comunicación legítima con un servicio en la nube", "supporting": [1], "status": "supported"},
+          {"statement": "Canal de mando y control", "contradicting": [1], "status": "refuted"}
+        ],
+        "classification": "FALSE_POSITIVE", "severity": "low", "confidence": "medium",
+        "confidence_rationale": "La IP no tiene reputación maliciosa",
+        "decision": "resolve"
+      }
+    }
+  ]
+}

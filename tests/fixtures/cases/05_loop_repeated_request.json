@@ -1,0 +1,39 @@
+{
+  "name": "Loop: N1 y N2 se piden lo mismo otra vez; el sistema debe cortar",
+  "input": "Alerta genérica: actividad inusual de la cuenta sim.service en el equipo HOST-SIM-03.",
+  "expected_classification": "INCONCLUSIVE",
+  "expected_stop_reason": "repeated_request",
+  "responses": [
+    {
+      "status": "ok",
+      "output": {
+        "evidence": [{"kind": "observed", "source": "input", "summary": "Actividad inusual de sim.service"}],
+        "hypotheses": [{"statement": "Cuenta comprometida", "status": "open"}, {"statement": "Cambio legítimo", "status": "open"}],
+        "classification": "INCONCLUSIVE", "severity": "low", "confidence": "low",
+        "confidence_rationale": "Falta contexto", "decision": "escalate_n2",
+        "message": {"type": "escalation", "content": "Revisar el historial de la cuenta sim.service"}
+      }
+    },
+    {
+      "status": "ok",
+      "output": {
+        "evidence": [{"kind": "inferred", "source": "n2", "summary": "Hace falta saber quién es el dueño de la cuenta"}],
+        "hypotheses": [{"statement": "Cuenta comprometida", "status": "open"}, {"statement": "Cambio legítimo", "status": "open"}],
+        "classification": "INCONCLUSIVE", "severity": "low", "confidence": "low",
+        "confidence_rationale": "Falta contexto", "decision": "request_n1",
+        "message": {"type": "evidence_request", "content": "Obtener el dueño de la cuenta sim.service"},
+        "scope": "Desconocido", "impact": "Desconocido"
+      }
+    },
+    {
+      "status": "ok",
+      "output": {
+        "evidence": [{"kind": "unavailable", "source": "input", "summary": "No hay herramienta de directorio para obtener el dueño"}],
+        "hypotheses": [{"statement": "Cuenta comprometida", "status": "open"}, {"statement": "Cambio legítimo", "status": "open"}],
+        "classification": "INCONCLUSIVE", "severity": "low", "confidence": "low",
+        "confidence_rationale": "Falta contexto", "decision": "escalate_n2",
+        "message": {"type": "escalation", "content": "revisar el historial de la cuenta  SIM.SERVICE"}
+      }
+    }
+  ]
+}

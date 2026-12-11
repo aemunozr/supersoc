@@ -1,0 +1,20 @@
+# Secretos
+.env
+.env.*
+!.env.example
+secrets/
+# Configuración MCP real de cada usuario
+.kiro/settings/mcp.json
+# Casos, base de datos y streams de agentes (pueden contener datos sensibles)
+data/
+# Entornos y dependencias
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+# Sistema y editores
+.DS_Store
+Thumbs.db

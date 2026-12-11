@@ -1,0 +1,31 @@
+{
+  "name": "Verdadero positivo claro: macro de Word lanza PowerShell codificado",
+  "input": "EDR: winword.exe lanzó powershell.exe -nop -w hidden -enc SQBFAFgA... en el equipo HOST-SIM-01 del usuario sim.user. Conexión saliente a 203.0.113.50:443.",
+  "expected_classification": "TRUE_POSITIVE",
+  "expected_stop_reason": "resolved",
+  "responses": [
+    {
+      "status": "ok",
+      "tool_calls": [
+        {"tool_id": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "status": "completed"},
+        {"tool_id": "@threat-intelligence/gti-agentic/ask_gti_agent", "status": "completed"}
+      ],
+      "output": {
+        "evidence": [
+          {"kind": "observed", "source": "input", "summary": "winword.exe lanzó powershell oculto con comando codificado"},
+          {"kind": "observed", "source": "@exposure-hunting/falcon-mcp/falcon_execute_tool", "summary": "El comando decodificado descarga y ejecuta un script remoto desde 203.0.113.50"},
+          {"kind": "observed", "source": "@threat-intelligence/gti-agentic/ask_gti_agent", "summary": "La IP 203.0.113.50 está asociada a infraestructura de malware", "is_reputation": true}
+        ],
+        "hypotheses": [
+          {"statement": "Ejecución maliciosa desde un documento con macro", "supporting": [0, 1, 2], "status": "supported"},
+          {"statement": "Automatización administrativa legítima", "contradicting": [1], "status": "refuted"}
+        ],
+        "attack_techniques": [{"id": "T1059.001", "name": "PowerShell", "rationale": "PowerShell codificado lanzado por Word"}],
+        "classification": "TRUE_POSITIVE", "severity": "high", "confidence": "high",
+        "confidence_rationale": "El comportamiento observado en el equipo confirma la descarga y ejecución remota",
+        "recommendations": ["Aislar HOST-SIM-01", "Bloquear 203.0.113.50"],
+        "decision": "resolve"
+      }
+    }
+  ]
+}

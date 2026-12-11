@@ -1,0 +1,3025 @@
+# Catálogo de herramientas de los agentes N1 y N2 (335 herramientas de 11 servidores).
+# Generado el 2026-12-10 a partir de las definiciones reales de cada Power (tool_load de kiro-cli).
+#
+# permission:
+#   read_only -> se autoriza a los agentes de "agents" (si el Power está instalado)
+#   write     -> nunca se autoriza: modifica configuración, listas o proyectos, o actúa fuera del análisis.
+#                En v1 no hay contención (requisito R9). Para usar una, cámbiala aquí a read_only.
+# external = true: los datos salen de la organización; solo se le envían indicadores públicos.
+# capability: descripción original del MCP (en su idioma), recortada.
+# Las herramientas de dynamic-analysis solo se autorizan al N2 y con autorización explícita del caso.
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "allocate_memory"
+capability = "Allocate memory in the debuggee's address space (VirtualAlloc). Args: size: Number of bytes to allocate address: Preferred address (0 for any)"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "assemble"
+capability = "Assemble a single instruction at an address. Args: address: Hex address to assemble at instruction: Assembly instruction (e.g. 'nop', 'mov eax, 1')"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "clear_breakpoint"
+capability = "Clear breakpoint(s). Args: address: Hex address or symbol (None clears all of this type) bp_type: 'software', 'hardware', or 'memory'"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "connect_remote"
+capability = "Connect to a remote x64dbg instance running on another machine or VM. Bypasses local session discovery (lockfiles). The x64dbg plugin on the remote machine must be configured to bind to an accessible …"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "connect_to_session"
+capability = "Connect to an already-running x64dbg instance. If x96dbg.exe is given, it is resolved to x64dbg.exe (default). The actual debugger binary must already be running. Args: x64dbg_path: Path to x64dbg ins…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "create_thread"
+capability = "Create a new thread in the debuggee. Args: entry_address: Hex address of the thread entry point argument: Hex value passed as thread argument"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "disassemble"
+capability = "Disassemble instructions at an address. Args: address: Address — hex ('0x401000'), register ('RIP'), symbol, or expression count: Number of instructions to disassemble (max 100)"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "disconnect"
+capability = "Disconnect from the current x64dbg session without terminating the debugger."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "eval_expression"
+capability = "Evaluate an x64dbg expression. Supports symbols, registers, arithmetic. Requires a debuggee. With nothing attached x64dbg resolves registers, flags and memory reads to 0 and reports success, which is …"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "execute_command"
+capability = "Execute a raw x64dbg command. See https://help.x64dbg.com/en/latest/commands/ for available commands. Args: command: x64dbg command string"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "free_memory"
+capability = "Free memory in the debuggee's address space (VirtualFree). Args: address: Address of memory to free"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_all_registers"
+capability = "Dump all general-purpose registers and flags."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_comment"
+capability = "Get the comment at an address. Args: address: Hex address"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_debugger_status"
+capability = "Get consolidated debugger status: debuggee presence, run state, PID, bitness, elevated."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_label"
+capability = "Get the label at an address. Args: address: Hex address"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_latest_event"
+capability = "Pop the latest debug event from the event queue."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_log"
+capability = "Read log messages from the current debug session. Returns all messages captured since the session started, or only new messages when since_index from a previous call is provided. Head semantics: when …"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_memory_map"
+capability = "List memory regions in the debuggee's address space, filtered and paginated. Defaults to committed regions only — a full map is typically ~1000 regions and too large for a single response. Pass state=…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_register"
+capability = "Read a single register value. Args: register: Register name (e.g. 'rax', 'eip', 'rsp', 'eflags')"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_setting"
+capability = "Read an x64dbg setting. Args: section: Settings section name name: Setting name type: 'string' or 'int'"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "get_symbol"
+capability = "Look up the symbol at an address. Args: address: Hex address"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "go"
+capability = "Resume debuggee execution. Args: pass_exceptions: Pass exceptions to the debuggee swallow_exceptions: Swallow exceptions"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "list_breakpoints"
+capability = "List all breakpoints of a given type. Args: bp_type: 'software', 'hardware', or 'memory'"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "list_sessions"
+capability = "List all active x64dbg debugger instances. Does not require an active connection."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "log_message"
+capability = "Log a message to the x64dbg log window. Args: message: Message text to log"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "pause"
+capability = "Pause the debuggee."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "pause_resume_thread"
+capability = "Pause or resume a thread. Args: tid: Thread ID action: 'pause' or 'resume'"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "read_memory"
+capability = "Read memory from the debuggee. Results are never truncated. A read too large to encode is refused before it is issued, naming the limit for the chosen format. Args: address: Address — hex ('0x7FF6A000…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "read_memory_many"
+capability = "Read several memory ranges in one call — for walking scattered struct fields. Each read is resolved and reported independently: one failing address does not abort the others, so a partially-mapped str…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "refresh_gui"
+capability = "Refresh all x64dbg GUI views."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "run_to_return"
+capability = "Run until a return instruction is encountered. Args: frames: Number of return frames to seek"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "set_breakpoint"
+capability = "Set a breakpoint (software, hardware, or memory). Args: address_or_symbol: Hex address or symbol name bp_type: 'software', 'hardware', or 'memory' name: Optional breakpoint name (software only) hardwa…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "set_comment"
+capability = "Set a comment at an address. Args: address: Hex address text: Comment text"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "set_label"
+capability = "Set a label at an address. Args: address: Hex address text: Label text"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "set_register"
+capability = "Write a value to a register. Args: register: Register name (e.g. 'rax', 'eip') value: Hex value to set"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "set_setting"
+capability = "Write an x64dbg setting. Args: section: Settings section name name: Setting name value: Setting value type: 'string' or 'int'"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "skip_instruction"
+capability = "Skip instructions without executing them. Args: count: Number of instructions to skip"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "start_session"
+capability = "Launch a new x64dbg instance and optionally load an executable. If x96dbg.exe (the launcher) is given, the correct x64dbg.exe or x32dbg.exe is selected automatically based on the target executable's P…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "step_into"
+capability = "Step into one or more instructions. Args: count: Number of instructions to step into"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "step_over"
+capability = "Step over one or more instructions. Args: count: Number of instructions to step over"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "switch_thread"
+capability = "Switch the debugger's active thread context. Args: tid: Thread ID to switch to"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "terminate_session"
+capability = "Terminate the connected x64dbg debugger process."
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "terminate_thread"
+capability = "Terminate a thread in the debuggee. Args: tid: Thread ID to terminate"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "toggle_breakpoint"
+capability = "Enable or disable breakpoint(s). Args: address: Hex address or symbol (None toggles all of this type) bp_type: 'software', 'hardware', or 'memory' enable: True to enable, False to disable"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "trace_into"
+capability = "Trace into (single-step into calls) until a condition is met. Steps one instruction at a time, following into calls, until break_condition evaluates to non-zero or max_steps is reached. Optionally log…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "trace_over"
+capability = "Trace over (single-step over calls) until a condition is met. Steps one instruction at a time, stepping over calls, until break_condition evaluates to non-zero or max_steps is reached. Optionally logs…"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "wait_for_event"
+capability = "Wait for a specific debug event type. Args: event_type: Event type name (e.g. 'EVENT_BREAKPOINT', 'EVENT_LOAD_DLL') timeout: Max seconds to wait"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "dynamic-analysis"
+server = "x64dbg"
+tool = "write_memory"
+capability = "Write bytes to debuggee memory. Args: address: Hex address to write to hex_data: Hex string of bytes to write (e.g. '90 90 90' or '909090')"
+permission = "read_only"   # análisis dinámico: solo N2 y solo con autorización explícita del caso
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-email"
+tool = "analyze_message_verdict_and_trace"
+capability = "Detalle y traza de un mensaje (GET /sma/api/v2.0/message-tracking/messages/{mid}). Estructura cómo fue catalogado: Anti-Spam, Anti-Virus, AMP, Outbreak Filters, Graymail, SPF/DKIM/DMARC y políticas, a…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-email"
+tool = "find_phishing_campaign_impact"
+capability = "Mide el impacto de una campaña en Message Tracking del SMA. Requiere al menos uno de subject, sender, sender_ip o file_hash. Agrupa total de correos, destinatarios únicos y desglose Entregados vs. Blo…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-email"
+tool = "get_cluster_health"
+capability = "Estado de salud del SMA y de cada nodo del clúster ESA (solo lectura, en paralelo). Consulta Message Tracking (limit=1) en el SMA y sondas /esa/api/v2.0/* en cada ESA de ESA_CLUSTER_URLS. Un nodo caíd…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-email"
+tool = "get_threat_and_phishing_summary"
+capability = "Métricas consolidadas de amenazas desde GET /sma/api/v2.0/reporting/... en el SMA. Incluye resumen de tráfico entrante por categoría (spam, virus, amenazas, etc.), top remitentes por IP, Outbreak Filt…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-email"
+tool = "inspect_quarantined_message"
+capability = "Detalle y cabeceras SMTP completas de un mensaje en cuarentena (GET .../quarantine/messages/{mid}). Extrae Received, Authentication-Results, Return-Path, Reply-To, From y Message-ID. No libera, borra …"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-email"
+tool = "list_quarantine_messages"
+capability = "Lista mensajes en cuarentena del SMA (GET /sma/api/v2.0/quarantine/messages), solo lectura. Cuarentenas: 'spam' y 'policy' (la API usa quarantineType=spam y pvo). La API admite un filtro de servidor p…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-email"
+tool = "search_message_tracking"
+capability = "Busca mensajes en Message Tracking del SMA (GET /sma/api/v2.0/message-tracking/messages). Los filtros sender/recipient/subject/sender_ip/attachment_name/file_hash se envían a la API. 'url' y 'verdict'…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "add_destinations_to_list"
+capability = "Add destinations (domains, IPs, or URLs) to a destination list. Max 500 per request."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "audit_stale_lists"
+capability = "Audit destination lists for staleness, emptiness, and hygiene issues."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "create_access_rule"
+capability = "Create a new access rule by content categories or destination lists."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "create_destination_list"
+capability = "Create a new destination list with optional initial destinations."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "delete_destination_list"
+capability = "Delete a destination list by its numeric ID. This action cannot be undone. This is a destructive, irreversible action. Unless confirmation is disabled server-side, you must call again with confirm=tru…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "destination_usage_summary"
+capability = "Get organization-wide destination usage summary."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "find_repeating_destinations"
+capability = "Find destinations that appear in multiple destination lists."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_access_rule_detail"
+capability = "Get full details of an access rule."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity"
+capability = "Get recent DNS activity/security events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_amp"
+capability = "Get recent AMP retrospective activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_decryption"
+capability = "Get recent SSL/TLS decryption activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_dns"
+capability = "Get recent DNS-layer security activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_firewall"
+capability = "Get recent cloud firewall activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_intrusion"
+capability = "Get recent intrusion prevention activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_ip"
+capability = "Get recent IP-layer activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_proxy"
+capability = "Get recent web proxy activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_activity_ztna"
+capability = "Get recent ZTNA activity events."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_bandwidth_by_hour"
+capability = "Get bandwidth usage aggregated by hour."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_bandwidth_by_timerange"
+capability = "Get bandwidth usage aggregated by time range."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_categories_by_hour"
+capability = "Get request counts by hour broken down by content category."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_categories_by_hour_type"
+capability = "Get request counts by hour and category for a specific traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_categories_by_timerange"
+capability = "Get request counts by time range broken down by content category."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_categories_by_timerange_type"
+capability = "Get request counts by time range and category for a specific traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_destination_list"
+capability = "Get details of a single destination list by its numeric ID."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_destinations_in_list"
+capability = "Get all destinations (domains/URLs/IPs) inside a specific destination list."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_domain_categorization"
+capability = "Get the status and content categorization of a domain."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_identity_distribution"
+capability = "Get identity distribution across identities."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_identity_distribution_by_type"
+capability = "Get identity distribution filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_multi_org_report"
+capability = "Run a Secure Access Reports API GET request for every child organization. ``report_path`` must be under ``/reports/v2/``, for example ``/reports/v2/top-categories`` or ``/reports/v2/activity/proxy``. …"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_requests_by_hour"
+capability = "Get request counts aggregated by hour across all traffic types."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_requests_by_hour_type"
+capability = "Get request counts by hour for a specific traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_requests_by_timerange"
+capability = "Get request counts aggregated by time range across all traffic types."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_requests_by_timerange_type"
+capability = "Get request counts by time range for a specific traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_rules_activity"
+capability = "Get events related to policy rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_security_summary"
+capability = "Get the organization's security summary."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_security_summary_by_type"
+capability = "Get security summary filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_summaries_by_category"
+capability = "Get request summaries grouped by content category."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_summaries_by_category_type"
+capability = "Get request summaries by category filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_summaries_by_destination"
+capability = "Get request summaries grouped by destination domain/IP."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_summaries_by_destination_type"
+capability = "Get request summaries by destination filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_summaries_by_rule_firewall_hitcount"
+capability = "Get firewall rule hit counts."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_summaries_by_rule_hitcount"
+capability = "Get hit counts for specific access rules. rule_ids: comma-separated rule IDs."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_summaries_by_rule_intrusion"
+capability = "Get intrusion prevention summaries grouped by rule."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_categories"
+capability = "Get the top content categories by request count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_categories_by_type"
+capability = "Get top content categories filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_destinations"
+capability = "Get the top accessed destinations in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_destinations_by_type"
+capability = "Get top destinations filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_dns_query_types"
+capability = "Get the top DNS query types by count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_event_types"
+capability = "Get the top event types by count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_files"
+capability = "Get the top files seen in proxy traffic."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_identities"
+capability = "Get the top identities by DNS request count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_identities_by_type"
+capability = "Get top identities filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_ips"
+capability = "Get the top IPs by request count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_ips_internal"
+capability = "Get the top internal IPs by request count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_resources"
+capability = "Get the top private resources accessed by users."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_resources_by_type"
+capability = "Get top private resources filtered by type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_threat_types"
+capability = "Get the top threat types seen in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_threat_types_by_type"
+capability = "Get top threat types filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_threats"
+capability = "Get the top threats seen in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_threats_by_type"
+capability = "Get top threats filtered by traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_top_urls"
+capability = "Get the top URLs accessed in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_total_requests"
+capability = "Get total request counts across all traffic types."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_total_requests_by_type"
+capability = "Get total request counts for a specific traffic type."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "get_unique_resources"
+capability = "Get a count of unique private resources accessed."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "investigate_domain"
+capability = "Get security information for a domain."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "list_access_rules"
+capability = "List all access policy rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "list_child_organizations"
+capability = "List child tenant organizations accessible from parent/provider credentials. Each entry includes both ``organizationId`` and ``organizationName``."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "list_destination_lists"
+capability = "List all destination lists in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "list_internal_networks"
+capability = "List internal networks configured in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "list_multi_org_destination_lists"
+capability = "List destination-list summaries for every child organization. The server first lists child organizations with the parent/provider token, then mints a separate child-scoped token for each organization …"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "list_network_tunnels"
+capability = "List network tunnel groups configured in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "list_roaming_computers"
+capability = "List all roaming computers registered in the organization."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "remove_destinations_from_list"
+capability = "Remove destinations from a list by their numeric IDs. Max 500 per request. Destructive action. Unless confirmation is disabled server-side, you must call again with confirm=true; the first call return…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "search_domain_across_lists"
+capability = "Search for a domain/URL/IP across all destination lists."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "cisco-secure-access"
+tool = "update_destination_list"
+capability = "Rename a destination list by its numeric ID."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "falcon-mcp"
+tool = "falcon_execute_tool"
+capability = "Execute a Falcon tool by name with the given parameters. Call falcon_search_tools first: search by keyword to find the tool, then call it again with tool_names to get the parameter schema and the muta…"
+permission = "read_only"   # despachador de Falcon; el servidor tiene FALCON_MCP_READ_ONLY=true
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "falcon-mcp"
+tool = "falcon_list_enabled_tools"
+capability = "Lists the Falcon tools available on this server. Call this to see the full inventory before hunting for a capability: a name absent from this list is not available here, whether because its module is …"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "falcon-mcp"
+tool = "falcon_search_tools"
+capability = "Find a Falcon tool by keyword, then get its parameters before executing it. This is the entry point in dynamic mode, and it works in two steps. Search first: pass keywords in query, or a module name (…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_address_group"
+capability = "[MODIFIES CONFIG] Creates a static address group containing one or more address objects. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_address_object"
+capability = "[MODIFIES CONFIG] Creates an address object (IP/netmask, IP range, or FQDN). Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_decryption_rule"
+capability = "[MODIFIES CONFIG] Creates a new SSL decryption policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_nat_rule"
+capability = "[MODIFIES CONFIG] Creates a new NAT policy rule (source NAT, destination NAT, or both). Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_pbf_rule"
+capability = "[MODIFIES CONFIG] Creates a new policy-based forwarding (PBF) rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_qos_rule"
+capability = "[MODIFIES CONFIG] Creates a new QoS policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_security_rule"
+capability = "[MODIFIES CONFIG] Creates a new security policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_service_group"
+capability = "[MODIFIES CONFIG] Creates a service group containing one or more service objects. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_service_object"
+capability = "[MODIFIES CONFIG] Creates a TCP or UDP service object with a port or port range. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_static_route"
+capability = "[MODIFIES CONFIG] Creates a static route in a virtual router. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "add_tag"
+capability = "[MODIFIES CONFIG] Creates a tag object. Tags can be applied to rules, objects, and other configuration elements. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "commit"
+capability = "[MODIFIES CONFIG] Commits all pending (staged) configuration changes to the running firewall. This activates changes made by set_config/delete_config. This action affects live traffic."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_address_group"
+capability = "[MODIFIES CONFIG] Deletes an address group. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_address_object"
+capability = "[MODIFIES CONFIG] Deletes an address object. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_config"
+capability = "[MODIFIES CONFIG] Deletes configuration at a specific XPath location on the firewall. Changes are staged in the candidate config and require a separate 'commit' to take effect."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_decryption_rule"
+capability = "[MODIFIES CONFIG] Deletes a decryption policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_nat_rule"
+capability = "[MODIFIES CONFIG] Deletes a NAT policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_pbf_rule"
+capability = "[MODIFIES CONFIG] Deletes a PBF rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_qos_rule"
+capability = "[MODIFIES CONFIG] Deletes a QoS rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_security_rule"
+capability = "[MODIFIES CONFIG] Deletes a security policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_service_group"
+capability = "[MODIFIES CONFIG] Deletes a service group. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_service_object"
+capability = "[MODIFIES CONFIG] Deletes a service object. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_static_route"
+capability = "[MODIFIES CONFIG] Deletes a static route from a virtual router. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "delete_tag"
+capability = "[MODIFIES CONFIG] Deletes a tag object. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_active_sessions"
+capability = "[READ-ONLY] Retrieves active session count and summary from the firewall. Executes: show session info."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_address_groups"
+capability = "[READ-ONLY] Retrieves all address groups that contain multiple address objects. Reads config at: /config/.../vsys/entry/address-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_address_objects"
+capability = "[READ-ONLY] Retrieves all address objects (IP addresses, ranges, FQDNs) defined on the firewall. Reads config at: /config/.../vsys/entry/address."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_admin_roles"
+capability = "[READ-ONLY] Retrieves administrator role definitions and their permissions. Reads config at: /config/.../vsys/entry/admin-role."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_admins"
+capability = "[READ-ONLY] Retrieves all administrator accounts configured on the firewall. Reads config at: /config/mgt-config/users."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_antivirus_version"
+capability = "[READ-ONLY] Retrieves current antivirus, threat, and WildFire signature versions and release dates. Executes: show system info (extracts signature fields)."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_application_filters"
+capability = "[READ-ONLY] Retrieves application filters used for application-based policy rules. Reads config at: /config/.../vsys/entry/application-filter."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_arp_table"
+capability = "[READ-ONLY] Retrieves ARP table entries from the firewall. Executes: show arp entry all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_auth_profiles"
+capability = "[READ-ONLY] Retrieves authentication profiles including RADIUS, LDAP, and TACACS+ configurations. Reads config at: /config/shared/authentication-profile."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_certificates"
+capability = "[READ-ONLY] Retrieves SSL/TLS certificates configured on the firewall. Reads config at: /config/shared/certificate."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_config_logs"
+capability = "[READ-ONLY] Retrieves recent configuration change logs from the firewall using the PanOS log API (type=log). Supports filtering by query and limiting result count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_config_xpath"
+capability = "[READ-ONLY] Retrieves configuration at a specific XPath location. This is a flexible read tool for querying any part of the PanOS configuration tree."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_content_versions"
+capability = "[READ-ONLY] Retrieves available content update versions (antivirus, applications, threats). Executes: request content upgrade info."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_decryption_profiles"
+capability = "[READ-ONLY] Retrieves SSL decryption profiles. Reads config at: /config/.../profiles/decryption."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_decryption_rules"
+capability = "[READ-ONLY] Retrieves SSL decryption policy rules. Reads config at: /config/.../rulebase/decryption/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_dhcp_leases"
+capability = "[READ-ONLY] Retrieves DHCP server lease information. Executes: show dhcp server lease all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_dns_proxy"
+capability = "[READ-ONLY] Retrieves DNS proxy configuration. Reads config at: /config/.../network/dns-proxy."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_dos_profiles"
+capability = "[READ-ONLY] Retrieves DoS protection profiles. Reads config at: /config/.../profiles/dos-protection."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_firewall_info"
+capability = "[READ-ONLY] Retrieves system information (hostname, model, serial, software version) from the PanOS firewall. Executes: show system info."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_globalprotect_config"
+capability = "[READ-ONLY] Retrieves GlobalProtect gateway and portal configuration. Reads config at: /config/.../vsys/entry/global-protect."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_globalprotect_users"
+capability = "[READ-ONLY] Retrieves currently connected GlobalProtect VPN users. Executes: show global-protect-gateway current-user."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_ha_status"
+capability = "[READ-ONLY] Retrieves high-availability (HA) state and peer information from the firewall. Executes: show high-availability state."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_interfaces"
+capability = "[READ-ONLY] Retrieves all network interfaces with their status, IP addresses, and configuration. Executes: show interface all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_ipsec_tunnels"
+capability = "[READ-ONLY] Retrieves IPSec VPN tunnel status and security associations. Executes: show vpn ipsec-sa."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_license_usage"
+capability = "[READ-ONLY] Retrieves license usage information including VM model, serial, capacity tier, and mode. Executes: show system info (extracts license fields)."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_licenses"
+capability = "[READ-ONLY] Retrieves license status and expiration dates for all features. Executes: request license info."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_nat_rules"
+capability = "[READ-ONLY] Retrieves all NAT policy rules including source NAT, destination NAT, and bidirectional rules. Reads config at: /config/.../rulebase/nat/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_pbf_rules"
+capability = "[READ-ONLY] Retrieves policy-based forwarding (PBF) rules. Reads config at: /config/.../rulebase/pbf/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_qos_rules"
+capability = "[READ-ONLY] Retrieves QoS policy rules. Reads config at: /config/.../rulebase/qos/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_routing_table"
+capability = "[READ-ONLY] Retrieves the current routing table from the firewall. Executes: show routing route."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_security_profile_groups"
+capability = "[READ-ONLY] Retrieves security profile groups that combine multiple security profiles. Reads config at: /config/.../vsys/entry/profile-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_security_profiles"
+capability = "[READ-ONLY] Retrieves security profiles including antivirus, vulnerability, spyware, and URL filtering profiles. Reads config at: /config/.../vsys/entry/profiles."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_security_rules"
+capability = "[READ-ONLY] Retrieves all security policy rules from the firewall. Reads config at: /config/.../rulebase/security/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_service_groups"
+capability = "[READ-ONLY] Retrieves all service groups that contain multiple service objects. Reads config at: /config/.../vsys/entry/service-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_service_objects"
+capability = "[READ-ONLY] Retrieves all service objects (port/protocol definitions) from the firewall. Reads config at: /config/.../vsys/entry/service."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_static_routes"
+capability = "[READ-ONLY] Retrieves static routes from a virtual router. Reads config at: /config/.../virtual-router/entry/routing-table/ip/static-route."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_system_logs"
+capability = "[READ-ONLY] Retrieves recent system logs from the firewall using the PanOS log API (type=log). Supports filtering by query and limiting result count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_system_resources"
+capability = "[READ-ONLY] Retrieves system resource utilization including CPU, memory, and disk usage. Executes: show system resources."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_tags"
+capability = "[READ-ONLY] Retrieves all tags defined on the firewall. Reads config at: /config/.../vsys/entry/tag."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_threat_logs"
+capability = "[READ-ONLY] Retrieves recent threat logs from the firewall using the PanOS log API (type=log). Supports filtering by query and limiting result count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_traffic_logs"
+capability = "[READ-ONLY] Retrieves recent traffic logs from the firewall using the PanOS log API (type=log). Supports filtering by query and limiting result count."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_url_categories"
+capability = "[READ-ONLY] Retrieves predefined URL filtering categories. Reads config at: /config/predefined/pan-url-categories."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_url_filter_logs"
+capability = "[READ-ONLY] Retrieves recent URL filtering logs from the firewall using the PanOS log API (type=log&log-type=url). Shows URLs visited and actions taken (allow/block/continue/override) by URL filtering…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_userid_config"
+capability = "[READ-ONLY] Retrieves User-ID configuration settings including agent configuration and group mapping. Reads config at: /config/.../vsys/entry/user-id-agent."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_userid_groups"
+capability = "[READ-ONLY] Retrieves user groups known to the firewall via User-ID. Executes: show user group list."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_userid_mappings"
+capability = "[READ-ONLY] Retrieves IP-to-user mappings from User-ID, showing which users are mapped to which IP addresses. Executes: show user ip-user-mapping all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_vlans"
+capability = "[READ-ONLY] Retrieves VLAN configuration from the firewall. Reads config at: /config/.../network/vlan."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_wildfire_status"
+capability = "[READ-ONLY] Retrieves WildFire cloud connection status and statistics. Executes: show wildfire status."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "get_zones"
+capability = "[READ-ONLY] Retrieves all security zones configured on the firewall. Reads config at: /config/.../vsys/entry/zone."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "list_firewalls"
+capability = "[READ-ONLY] Lists all configured firewall targets. Shows names and hosts (never API keys). Indicates whether the 'firewall' parameter is required for other tools."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "move_decryption_rule"
+capability = "[MODIFIES CONFIG] Moves a decryption policy rule to a new position in the rulebase. Rule order determines evaluation priority. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "move_nat_rule"
+capability = "[MODIFIES CONFIG] Moves a NAT policy rule to a new position in the rulebase. Rule order determines evaluation priority. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "move_pbf_rule"
+capability = "[MODIFIES CONFIG] Moves a PBF rule to a new position in the rulebase. Rule order determines evaluation priority. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "move_qos_rule"
+capability = "[MODIFIES CONFIG] Moves a QoS rule to a new position in the rulebase. Rule order determines evaluation priority. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "move_security_rule"
+capability = "[MODIFIES CONFIG] Moves a security policy rule to a new position in the rulebase. Rule order determines evaluation priority. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_add_device_group_nat_rule"
+capability = "[MODIFIES CONFIG] Creates a NAT rule in a Panorama device group (pre or post rulebase). Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_add_post_rule"
+capability = "[MODIFIES CONFIG] Creates a security post-rule in a Panorama device group (pushed after local firewall rules). Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' t…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_add_pre_rule"
+capability = "[MODIFIES CONFIG] Creates a security pre-rule in a Panorama device group (pushed before local firewall rules). Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' t…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_commit"
+capability = "[MODIFIES CONFIG] Commits pending configuration changes on Panorama. Use this before 'panorama_push_to_devices' to commit changes to device groups, templates, and shared objects. This commits on Panor…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_delete_device_group_nat_rule"
+capability = "[MODIFIES CONFIG] Deletes a NAT rule from a Panorama device group. Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_delete_post_rule"
+capability = "[MODIFIES CONFIG] Deletes a security post-rule from a Panorama device group. Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_delete_pre_rule"
+capability = "[MODIFIES CONFIG] Deletes a security pre-rule from a Panorama device group. Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_collector_groups"
+capability = "[READ-ONLY] Retrieves collector group configuration from Panorama. Reads config at: /config/.../log-collector-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_commit_status"
+capability = "[READ-ONLY] Retrieves the status of pending commits in Panorama. Executes: show jobs all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_device_group_hierarchy"
+capability = "[READ-ONLY] Retrieves the device group hierarchy showing parent-child relationships. Reads config at: /config/readonly/.../device-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_device_group_nat_rules"
+capability = "[READ-ONLY] Retrieves NAT rules from a device group (pre or post rulebase). Reads config at: /config/.../device-group/entry/{pre|post}-rulebase/nat/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_device_groups"
+capability = "[READ-ONLY] Retrieves all device groups configured in Panorama. Reads config at: /config/.../device-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_ha_status"
+capability = "[READ-ONLY] Retrieves Panorama high-availability status for Panorama HA pairs. Executes: show high-availability state."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_log_collectors"
+capability = "[READ-ONLY] Retrieves log collector configuration and status from Panorama. Executes: show log-collector all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_managed_device_software"
+capability = "[READ-ONLY] Retrieves software and content versions on all managed firewalls. Executes: show devices all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_managed_devices"
+capability = "[READ-ONLY] Retrieves all firewalls managed by Panorama with their connection status. Executes: show devices all."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_post_rules"
+capability = "[READ-ONLY] Retrieves post-rules from a device group (rules pushed after local firewall rules). Reads config at: /config/.../device-group/entry/post-rulebase/security/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_pre_rules"
+capability = "[READ-ONLY] Retrieves pre-rules from a device group (rules pushed before local firewall rules). Reads config at: /config/.../device-group/entry/pre-rulebase/security/rules."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_push_status"
+capability = "[READ-ONLY] Retrieves the status of the last configuration push to managed devices. Executes: show config push status."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_shared_address_groups"
+capability = "[READ-ONLY] Retrieves shared address groups defined at Panorama level. Reads config at: /config/shared/address-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_shared_address_objects"
+capability = "[READ-ONLY] Retrieves shared address objects defined at Panorama level. Reads config at: /config/shared/address."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_shared_profile_groups"
+capability = "[READ-ONLY] Retrieves shared security profile groups defined at Panorama level. Reads config at: /config/shared/profile-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_shared_security_profiles"
+capability = "[READ-ONLY] Retrieves shared security profiles defined at Panorama level. Reads config at: /config/shared/profiles."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_shared_service_groups"
+capability = "[READ-ONLY] Retrieves shared service groups defined at Panorama level. Reads config at: /config/shared/service-group."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_shared_service_objects"
+capability = "[READ-ONLY] Retrieves shared service objects defined at Panorama level. Reads config at: /config/shared/service."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_template_stacks"
+capability = "[READ-ONLY] Retrieves all template stacks configured in Panorama. Reads config at: /config/.../template-stack."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_get_templates"
+capability = "[READ-ONLY] Retrieves all templates configured in Panorama. Reads config at: /config/.../template."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_move_device_group_nat_rule"
+capability = "[MODIFIES CONFIG] Moves a NAT rule to a new position in a Panorama device group rulebase. Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_move_post_rule"
+capability = "[MODIFIES CONFIG] Moves a security post-rule to a new position in a Panorama device group rulebase. Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_move_pre_rule"
+capability = "[MODIFIES CONFIG] Moves a security pre-rule to a new position in a Panorama device group rulebase. Staged in candidate config — requires 'panorama_commit' then 'panorama_push_to_devices' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "panorama_push_to_devices"
+capability = "[MODIFIES CONFIG] Pushes configuration from Panorama to managed firewall devices. This deploys policy and object changes to production firewalls in the specified device group. This action affects live…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "run_op_command"
+capability = "[ADVANCED] Executes an arbitrary PanOS operational XML command. The command will be sent directly to the firewall API. Use with caution — the command could be read-only or state-modifying depending on…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "set_config"
+capability = "[MODIFIES CONFIG] Sets or creates configuration at a specific XPath location on the firewall. Changes are staged in the candidate config and require a separate 'commit' to take effect on the running f…"
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "set_decryption_rule_disabled"
+capability = "[MODIFIES CONFIG] Enables or disables a decryption policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "set_nat_rule_disabled"
+capability = "[MODIFIES CONFIG] Enables or disables a NAT policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "set_pbf_rule_disabled"
+capability = "[MODIFIES CONFIG] Enables or disables a PBF rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "set_qos_rule_disabled"
+capability = "[MODIFIES CONFIG] Enables or disables a QoS rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "exposure-hunting"
+server = "panos"
+tool = "set_security_rule_disabled"
+capability = "[MODIFIES CONFIG] Enables or disables a security policy rule. Staged in candidate config — requires 'commit' to activate."
+permission = "write"
+agents = ["n1", "n2"]
+external = false
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "decompile_function"
+capability = "Decompile function(s) to pseudo-C by name or address. Accepts a single target or a list for batch decompilation. Rich response flags attach callees, strings, and/or xrefs to each result. `timeout_sec`…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "delete_project_binary"
+capability = "Delete a binary from the project."
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "disassemble"
+capability = "Disassemble raw instructions at any address, like objdump. `listing` is one instruction per line: address, mnemonic, operands, plus a hex bytes column if `include_bytes=True`. Returns up to `count` in…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "gen_callgraph"
+capability = "Generate a MermaidJS call graph for a function."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "import_binary"
+capability = "Import a binary into the project from a file path."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "list_exports"
+capability = "List exported symbols, optionally filtered by regex query."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "list_imports"
+capability = "List imported symbols, optionally filtered by regex query."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "list_project_binaries"
+capability = "List all binaries in the project with their status."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "list_project_binary_metadata"
+capability = "Get binary metadata: architecture, compiler, endianness, hashes, analysis counts."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "list_xrefs"
+capability = "List cross-references to function(s), symbol(s), or address(es). Accepts a single target or a list for batch lookup. Suggests close matches on no exact hit."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "read_bytes"
+capability = "Read raw bytes at an address. Hex format supported (0x prefix optional)."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "rename_function"
+capability = "Rename a function."
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "rename_variable"
+capability = "Rename a parameter or local by exact name."
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "save"
+capability = "Save all programs."
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "search_code"
+capability = "Search decompiled pseudo-C code. Modes: semantic (vector similarity, default) or literal (exact match). Results include both mode counts."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "search_strings"
+capability = "Search for strings within a binary."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "search_symbols_by_name"
+capability = "Search symbols by regex pattern (case-insensitive). Supports full regex (e.g. ``^main$``, ``func.*init``). Plain substrings still work since they are valid regex. Set ``functions_only=True`` to search…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "set_comment"
+capability = "Set a decompiler or listing comment."
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "set_function_prototype"
+capability = "Set a function prototype. Invalid input returns Ghidra's error."
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "ghidra"
+tool = "set_variable_type"
+capability = "Set a parameter or local type by exact name."
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "calculate"
+capability = "Evaluate a math expression using core->num (r_num_math). Usecases: do proper 64-bit math, resolve addresses for flag names/symbols, and avoid hallucinated results."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "decompile_function"
+capability = "Show C-like pseudocode of the function in the given address. <think>Use this to inspect the code in a function, do not run multiple times in the same offset</think>"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "disassemble"
+capability = "Disassembles a specific number of instructions from an address <think>Use this tool to inspect a portion of memory as code without depending on function analysis boundaries. Use this tool when functio…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "disassemble_function"
+capability = "Shows assembly listing of the function at the specified address"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "get_current_address"
+capability = "Shows the current position and function name"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "get_function_prototype"
+capability = "Retrieves the function signature at the specified address"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "hexdump"
+capability = "Print memory contents in hexdump style at the given address"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_all_strings"
+capability = "Scans the entire binary for strings with optional regex filter"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_classes"
+capability = "Lists class names from various languages (C++, ObjC, Swift, Java, Dalvik)"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_decompilers"
+capability = "Shows all available decompiler backends"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_entrypoints"
+capability = "Displays program entrypoints, constructors and main function"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_exports"
+capability = "Lists exported symbols from the binary or process"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_files"
+capability = "Lists files in the specified path using radare2's ls -q command. Files ending with / are directories, otherwise they are files."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_functions"
+capability = "Lists all functions discovered during analysis"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_functions_tree"
+capability = "Lists functions and successors (aflmu)"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_imports"
+capability = "Lists imported symbols (note: use list_symbols for addresses with sym.imp. prefix)"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_libraries"
+capability = "Lists all shared libraries linked to the binary"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_methods"
+capability = "Lists all methods belonging to the specified class"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_sections"
+capability = "Displays memory sections and segments from the binary"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_strings"
+capability = "Lists strings from data sections with optional regex filter"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "list_symbols"
+capability = "Shows all symbols (functions, variables, imports) with addresses"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "lookup_address"
+capability = "Describe what is at a given address (flag name, symbol, module)"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "lookup_export"
+capability = "Resolve an export name to its implementation address"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "lookup_symbol"
+capability = "Resolve an address to its symbol name"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "show_function_details"
+capability = "Displays detailed information about the current function"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "show_info"
+capability = "Displays information about the binary or target process"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "reverse-engineering"
+server = "radare2"
+tool = "xrefs_to"
+capability = "Finds all code references to the specified address"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "analyze_file"
+capability = "Auto-analyze a file using REMnux tools appropriate for the detected file type. Runs `file` to detect type, then executes matching tools (e.g., PE → peframe/capa, PDF → pdfid/pdf-parser, Office → olevb…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "check_behavior_prerequisites"
+capability = "Before claiming a Windows PE performs a behavior (clipboard hijacking, HTTP/WinHTTP C2, process injection, registry/LNK persistence, browser-credential theft, screen capture, keylogging, network-share…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "check_tools"
+capability = "Check which REMnux analysis tools are installed and available. Returns a summary of installed vs missing tools across all file type categories, the target's architecture, and a note on each missing to…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "compare_files"
+capability = "Compare two related samples (e.g. a loader and its unpacked payload) and return a structured diff: size and entropy deltas, architecture, compiler, packer, imports added/removed, capabilities (capa) a…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "download_file"
+capability = "Download a file from the output directory to a directory on the host (output_path); returns the host path. Use this to retrieve analysis results, including the text files the server saves when tool ou…"
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "download_from_url"
+capability = "Download a file from a URL into the samples directory for analysis. Returns file metadata (hashes, type, size). Supports custom HTTP headers and an optional thug mode for sites requiring JavaScript ex…"
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "extract_archive"
+capability = "Extract files from a compressed archive (.zip, .7z, .rar), including WinZip AES-256 .zip and header-encrypted .7z (-mhe=on) — these route through 7z automatically. Tries a supplied password first, the…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "extract_iocs"
+capability = "Extract IOCs (IPs, domains, URLs, hashes, registry keys, etc.) from text. Pass output from run_tool or analyze_file to identify indicators. If that output was truncated (truncated: true), first read t…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "get_file_info"
+capability = "Get file type, hashes, and basic metadata"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "get_osint_guidance"
+capability = "OSINT triage for malware indicators. Given the hashes, C2 domains/IPs, and URLs from a sample (for example from analyze_file or extract_iocs), returns malware-specific enrichment tradecraft — hash-fir…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "get_report_guidance"
+capability = "Get malware analysis report writing guidelines bundled locally for offline use — report sections, required fields, the MBC capability model, ICD-203 confidence, Pyramid-of-Pain IOC tiering, anti-patte…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "get_report_template"
+capability = "Get a malware analysis report template (Markdown) bundled locally for offline use. Created by Lenny Zeltser, licensed CC BY 4.0. Use it to structure a report after analyzing a sample. The response als…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "get_server_info"
+capability = "Report the remnux-mcp-server version, how it reaches REMnux (connector mode and transport), and the REMnux distro version and architecture (amd64 or arm64) on the target. Use for diagnostics and when …"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "get_tool_help"
+capability = "Get usage help for a REMnux tool. Returns the tool's --help output so you can understand available flags, options, and usage patterns."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "list_files"
+capability = "List files in samples or output directory"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "run_tool"
+capability = "Execute a command in REMnux. Supports piped commands (e.g., 'oledump.py /home/remnux/files/samples/sample.doc | grep VBA'; use input_file for a single-tool command, or an absolute path inline when pip…"
+permission = "read_only"   # ejecuta comandos en el REMnux remoto, nunca en el equipo
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "suggest_tools"
+capability = "Detect file type and return recommended REMnux analysis tools without executing them. Use this to plan an analysis strategy, then run individual tools with run_tool. Returns tool names, descriptions, …"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "upload_from_host"
+capability = "Upload a file from the REMnux filesystem (where the MCP server runs) to the samples directory for analysis. Accepts an absolute path on the REMnux machine — this does NOT read files from the remote cl…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux"
+tool = "verify_string_usage"
+capability = "Check whether a string embedded in a binary is actually referenced by code, or is a vestigial artifact (e.g. a wallet address or C2 host sitting in .rdata). Uses radare2 to locate the string and find …"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux-docs"
+tool = "getPage"
+capability = "Fetch the full markdown content of a specific documentation page from REMnux Documentation. Use this when you have a page URL and want to read its content. Accepts full URLs (e.g. https://docs.remnux.…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux-docs"
+tool = "searchDocumentation"
+capability = "Search across the documentation to find relevant information, code examples, API references, and guides. Use this tool when you need to answer questions about REMnux Documentation, find specific docum…"
+permission = "read_only"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "static-analysis"
+server = "remnux-docs"
+tool = "sendFeedback"
+capability = "Report an issue in the documentation of REMnux Documentation so the team can fix it. Use it whenever, while helping a user, you come across content that is outdated, contradictory, missing information…"
+permission = "write"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "gti-agentic"
+tool = "ask_gti_agent"
+capability = "Start a new investigation session with Google Threat Intelligence Agentic and obtain the initial analysis and session state."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "gti-agentic"
+tool = "continue_chat"
+capability = "Send a follow-up query to an ongoing Google Threat Intelligence Agentic investigation session, returning the updated session state."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "gti-agentic"
+tool = "copy_shared_session"
+capability = "Create a new investigation session for the current user by copying an existing session using its secure share token."
+permission = "write"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "gti-agentic"
+tool = "delete_session"
+capability = "Permanently delete a Google Threat Intelligence Agentic investigation session."
+permission = "write"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "gti-agentic"
+tool = "get_session_history"
+capability = "Retrieve the complete session data and message history of a specific Google Threat Intelligence session."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "gti-agentic"
+tool = "list_sessions"
+capability = "List the authenticated user's recent Google Threat Intelligence Agentic investigation sessions."
+permission = "read_only"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "gti-agentic"
+tool = "share_session"
+capability = "Generate a secure share token for a Google Threat Intelligence Agentic investigation session."
+permission = "write"
+agents = ["n1", "n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_filter"
+capability = "Keep the results of your latest `robin_search` that are on the query's topic, most relevant first. Pass the refined query. Robin judges every result with its own filter prompt, on your model through M…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_health"
+capability = "Report whether Tor is up, and optionally probe a model or the engines. Answers immediately and never touches the network unless asked to, so it stays usable while a long investigation is running."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_investigate"
+capability = "Run refine, search, filter, scrape, summarize and save in one call. A convenience, not the main path. It runs on your model through MCP sampling when your client offers it, otherwise on a model Robin …"
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_list_investigations"
+capability = "List investigations saved on this machine, newest first. Each one is also readable as a resource at `robin://investigations/<filename>`."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_list_models"
+capability = "List the models Robin itself could run an investigation on. Empty is normal and fine: Robin needs no model of its own when your client offers sampling or when you drive the workflow yourself."
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_refine"
+capability = "Refine the user's question into a dark web search query of five words or fewer. Runs Robin's own refine prompt on your model through MCP sampling when your client offers it, otherwise on a model Robin…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_save_investigation"
+capability = "Save a report you wrote from Robin's search and scrape results. It is saved under the investigations volume beside every UI and robin_investigate run, and any Robin container that mounts that volume, …"
+permission = "write"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_scrape"
+capability = "Read pages over Tor and return their text as untrusted data. Takes the result ids `robin_filter` returned for your latest `robin_search`, explicit `.onion` URLs, or both. A search id the filter did no…"
+permission = "read_only"
+agents = ["n2"]
+external = true
+
+[[tool]]
+power = "threat-intelligence"
+server = "robin"
+tool = "robin_search"
+capability = "Search sixteen onion search engines over Tor for one query. Pass a refined query of five words or fewer with no logical operators; `robin_refine` writes one. Every result the engines found comes back,…"
+permission = "read_only"
+agents = ["n2"]
+external = true
