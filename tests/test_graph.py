@@ -186,8 +186,63 @@ def test_tool_budget(tmp_path):
     responses = [ok(out("escalate_n2", message=msg("x")), tool_calls=calls)]
     reason, case, fake = run(tmp_path, responses, settings(max_tool_calls_per_case=2))
     assert reason == "tool_budget_exhausted" and len(fake.calls) == 1
-    assert fake.calls[0]["tool_budget"] == 2
+    assert fake.calls[0]["tool_budget"] == 1            # cada turno usa como máximo la mitad de lo que queda
     assert case["evidence"]                                       # las evidencias se guardaron igual
+
+
+def test_each_turn_leaves_budget_for_the_next(tmp_path):
+    calls = [ToolCall(tool_id=GTI_ID, status="completed")] * 5
+    responses = [ok(out("escalate_n2", message=msg("Revisar")), tool_calls=calls), ok(out(n2=True))]
+    reason, _, fake = run(tmp_path, responses, settings(max_tool_calls_per_case=10))
+    assert reason == "resolved"
+    assert [c["tool_budget"] for c in fake.calls] == [5, 3]
+    assert fake.calls[1]["trust_tools"]                 # el N2 todavía tiene herramientas
+
+
+def test_exhausted_turn_is_asked_to_conclude(tmp_path):
+    cut = RunResult(status="budget_exceeded", error="Se superó el presupuesto", session_id="sess_cut",
+                    tool_calls=[ToolCall(tool_id=GTI_ID, status="completed")])
+    reason, case, fake = run(tmp_path, [cut, ok(out())])
+    assert reason == "resolved" and case["verdict"]["classification"] == "TRUE_POSITIVE"
+    assert fake.calls[1]["resume_session"] == "sess_cut" and fake.calls[1]["trust_tools"] == []
+    assert "agotó su presupuesto" in limitations(case)
+
+
+def test_exhausted_turn_without_session_is_not_retried(tmp_path):
+    cut = RunResult(status="budget_exceeded", error="Se superó el presupuesto")
+    reason, _, fake = run(tmp_path, [cut, ok(out()), ok(out())])
+    assert reason == "agent_failed" and len(fake.calls) == 1
+
+
+def benign(**extra):
+    evidence = [ev("Script lanzado por el IDE"), ev("Cadena de procesos explorer > bat > certutil", FALCON_ID)]
+    return out(classification="BENIGN_TRUE_POSITIVE", evidence=evidence, **extra)
+
+
+FALCON_CALL = [ToolCall(tool_id=FALCON_ID, status="completed")]
+
+
+def test_benign_with_pending_analysis_goes_to_n2(tmp_path):
+    responses = [ok(benign(pending_analysis=["v.js bloqueado por Falcon"]), tool_calls=FALCON_CALL),
+                 ok(out(n2=True, classification="BENIGN_TRUE_POSITIVE",
+                        evidence=[ev("v.js solo lee un Excel local", "@static-analysis/remnux/analyze_file")]),
+                    tool_calls=[ToolCall(tool_id="@static-analysis/remnux/analyze_file", status="completed")])]
+    reason, case, fake = run(tmp_path, responses)
+    assert [c["agent"] for c in fake.calls] == ["n1", "n2"]
+    assert "Analízalos y confirma o corrige la conclusión: v.js bloqueado por Falcon" in fake.calls[1]["prompt"]
+    assert reason == "resolved" and case["verdict"]["classification"] == "BENIGN_TRUE_POSITIVE"
+
+
+def test_benign_with_pending_analysis_and_no_rounds_left_is_inconclusive(tmp_path):
+    responses = [ok(benign(pending_analysis=["driver sin versión confirmada"]), tool_calls=FALCON_CALL)]
+    _, case, fake = run(tmp_path, responses, settings(max_rounds=0))
+    assert len(fake.calls) == 1 and case["verdict"]["classification"] == "INCONCLUSIVE"
+    assert "elementos sin analizar" in limitations(case)
+
+
+def test_benign_without_pending_analysis_closes_in_n1(tmp_path):
+    _, case, fake = run(tmp_path, [ok(benign(), tool_calls=FALCON_CALL)])
+    assert len(fake.calls) == 1 and case["verdict"]["classification"] == "BENIGN_TRUE_POSITIVE"
 
 
 def test_case_timeout(tmp_path):

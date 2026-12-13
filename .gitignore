@@ -5,6 +5,8 @@
 secrets/
 # Configuración MCP real de cada usuario
 .kiro/settings/mcp.json
+# Redes y dominios propios de la organización
+config/settings.local.toml
 # Casos, base de datos y streams de agentes (pueden contener datos sensibles)
 data/
 # Entornos y dependencias

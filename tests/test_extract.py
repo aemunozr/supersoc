@@ -1,5 +1,9 @@
+import os
+import time
+
 import pytest
 
+import rules
 from rules import extract_indicators, refang, validate_input
 
 MD5 = "44d88612fea8a8f36de82e1278abb02f"
@@ -155,6 +159,122 @@ def test_hashes_by_length():
 def test_part_of_a_longer_hash_is_not_a_shorter_hash():
     assert values(SHA256, "md5") == []
     assert values(SHA256, "sha1") == []
+
+
+def test_xml_namespace_is_not_an_indicator():
+    text = ("<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>"
+            "<Data>descarga desde https://evil.example.org/x</Data></Event>")
+    assert values(text, "url") == ["https://evil.example.org/x"]
+    assert "schemas.microsoft.com" not in values(text, "domain")
+
+
+def test_falcon_identifiers_are_not_hashes():
+    # Casos reales: IDs de Falcon de 32 caracteres hexadecimales junto a un hash de verdad.
+    text = (f"CompositeId: 0c6ae0d1d2c148c39f80e55975e37e27:ind:5367aed9d561467aa028063d5b7aff1a:15106-10294 "
+            f"AgentId 5367aed9d561467aa028063d5b7aff1a agent_id=11112222333344445555666677778888 md5={MD5}")
+    assert values(text, "md5") == [MD5]
+
+
+def test_json_and_arn_identifiers_are_not_hashes():
+    # Casos reales: evento de Falcon en JSON y hallazgo de GuardDuty.
+    text = ('{"aid":"6467b49dbd8e4c67bfa5ee01403e024c","cid":"0c6ae0d1d2c148c39f80e55975e37e27",'
+            '"arn":"arn:aws:guardduty:us-east-1:1:detector/b2c5261d48f1123f7ca7d79fe7110819/finding/'
+            '74d132d8d6cd58b3aaecf3eb82fcc048", "id": "74d132d8d6cd58b3aaecf3eb82fcc048",'
+            f'"SHA256HashData":"{SHA256}", "md5": "{MD5}"}}')
+    assert values(text, "md5") == [MD5]
+    assert values(text, "sha256") == [SHA256]
+
+
+def test_hashes_inside_sysmon_xml_are_kept():
+    text = f"<Data Name='Hashes'>SHA1={SHA1.upper()},MD5={MD5.upper()},SHA256={SHA256.upper()}</Data>"
+    assert (values(text, "sha1"), values(text, "md5"), values(text, "sha256")) == ([SHA1], [MD5], [SHA256])
+
+
+def test_hash_after_a_word_ending_in_id_is_kept():
+    assert values(f"Android sample {MD5}", "md5") == [MD5]
+    assert values(f"paid {MD5}", "md5") == [MD5]
+
+
+def test_javascript_code_is_not_domains():
+    # Caso real: mshta con JScript en línea.
+    text = ("mshta.exe \"javascript:var f=new ActiveXObject('Scripting.FileSystemObject');"
+            "var r=JSON.parse(t);for(i=0;i<r.length;i++){a.push(n);}f.GetStandardStream(1).Write(JSON.stringify(c));\"")
+    assert values(text, "domain") == []
+    assert values(text, "file") == ["mshta.exe"]
+
+
+def test_real_domains_still_found():
+    assert values("Conexión a portal.example.com y evil.top, correo a x@corp.cl", "domain") == \
+        ["corp.cl", "portal.example.com", "evil.top"]
+
+
+@pytest.mark.parametrize("text", ['"FixedFileVersion":"2.7.0.0"', "Chrome/158.0.0.0 Safari/537.36", "version 10.0.0.1"])
+def test_version_numbers_are_not_ips(text):
+    assert values(text, "ip") == []
+
+
+def test_ips_in_urls_and_text_are_kept():
+    assert values("conexión a 8.8.8.8 y http://1.2.3.4/x", "ip") == ["8.8.8.8", "1.2.3.4"]
+
+
+def test_file_name_with_underscores_does_not_leave_fragments():
+    text = r"\Downloads\Intel_TBT3_FW_UPDATE_NVM46_J69V2_A08_4.46.155.003.exe escribió DBUtilDrv2.sys"
+    assert "46.155.003.exe" not in values(text, "file")
+    assert values(text, "file") == ["dbutildrv2.sys"]
+
+
+# ---------------------------------------------------------------- Actualización diaria de los TLD (sin red)
+
+
+@pytest.fixture
+def tld_copy(tmp_path, monkeypatch):
+    """Copia temporal de la lista de TLD, para no tocar config/iana_tlds.txt."""
+    copy = tmp_path / "iana_tlds.txt"
+    copy.write_text(rules.TLD_FILE.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(rules, "TLD_FILE", copy)
+    monkeypatch.setattr(rules, "IANA_TLDS", set(rules.IANA_TLDS))
+    return copy
+
+
+def make_old(path):
+    old = time.time() - 2 * 86400
+    os.utime(path, (old, old))
+
+
+def iana_text(extra=()):
+    return "# Version 2099010100, Last Updated test\n" + "\n".join(
+        sorted({t.upper() for t in rules.IANA_TLDS} | set(extra))) + "\n"
+
+
+def test_recent_list_is_not_downloaded(tld_copy):
+    def fail():
+        raise AssertionError("no debía descargar")
+    assert rules.refresh_tlds(fetch=fail) == "vigente"
+
+
+def test_old_list_is_replaced_with_a_valid_download(tld_copy):
+    make_old(tld_copy)
+    result = rules.refresh_tlds(fetch=lambda: iana_text(extra=["NUEVOTLD"]))
+    assert result.startswith("actualizada")
+    assert "nuevotld" in rules.IANA_TLDS and "NUEVOTLD" in tld_copy.read_text(encoding="utf-8")
+    assert values("visita evil.nuevotld", "domain") == ["evil.nuevotld"]
+
+
+@pytest.mark.parametrize("download", ["<html>error del proxy</html>", "# Version 1\nCOM\nNET\n"])
+def test_invalid_download_keeps_the_previous_list(tld_copy, download):
+    make_old(tld_copy)
+    before = tld_copy.read_text(encoding="utf-8")
+    assert rules.refresh_tlds(fetch=lambda: download).startswith("sin cambios")
+    assert tld_copy.read_text(encoding="utf-8") == before
+
+
+def test_failed_download_keeps_the_previous_list(tld_copy):
+    make_old(tld_copy)
+
+    def offline():
+        raise OSError("sin red")
+    assert rules.refresh_tlds(fetch=offline) == "sin cambios: no se pudo descargar (OSError)"
+    assert "com" in rules.IANA_TLDS
 
 
 def test_duplicates_are_removed():

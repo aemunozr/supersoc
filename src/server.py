@@ -22,6 +22,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 import catalog
 import evaluate
 import graph
+import rules
 import store
 from models import PROJECT_DIR, Settings, load_settings
 from runner import DemoRunner, KiroCliRunner
@@ -96,8 +97,25 @@ def describe_file(file_path: str, settings: Settings) -> str:
 # ---------------------------------------------------------------- Servidor
 
 
-def create_server(settings: Settings, runner, data_dir: Path, tools: list) -> MCPServer:
-    """Crea el servidor con sus herramientas. Las pruebas lo usan con un runner simulado."""
+_tld_lock = threading.Lock()
+
+
+def refresh_tlds_in_background() -> None:
+    """Comprueba en segundo plano si la lista de TLD tiene más de un día y la actualiza. No bloquea casos."""
+    def work():
+        if _tld_lock.acquire(blocking=False):          # una sola actualización a la vez
+            try:
+                log.info("Lista de TLD de IANA: %s", rules.refresh_tlds())
+            finally:
+                _tld_lock.release()
+    threading.Thread(target=work, daemon=True, name="tld-refresh").start()
+
+
+def create_server(settings: Settings, runner, data_dir: Path, tools: list, refresh_tlds: bool = False) -> MCPServer:
+    """Crea el servidor con sus herramientas. Las pruebas lo usan con un runner simulado.
+
+    refresh_tlds: actualizar a diario la lista de TLD de IANA (solo el servidor real; las pruebas no usan red).
+    """
     db_path = data_dir / "soc.db"
     server = MCPServer(
         "soc-workforce",
@@ -194,6 +212,8 @@ def create_server(settings: Settings, runner, data_dir: Path, tools: list) -> MC
 
     async def launch(text: str, dynamic_authorized: bool, parent_case_id: str | None = None) -> str:
         """Crea el caso, lo investiga en segundo plano y espera hasta sync_wait_s."""
+        if refresh_tlds:
+            refresh_tlds_in_background()    # solo descarga si la lista tiene más de un día
         try:
             case_id = graph.start_case(text, settings, data_dir, dynamic_authorized, parent_case_id)
         except ValueError as exc:
@@ -311,10 +331,12 @@ def main() -> None:
         handlers=[logging.StreamHandler(sys.stderr), logging.FileHandler(data_dir / "server.log", encoding="utf-8")],
     )
     tools = catalog.check_availability(catalog.load_catalog())
-    runner = DemoRunner() if settings.agents.runner == "demo" else KiroCliRunner(settings)
+    external = {t.trust_id for t in tools if t.external}
+    runner = DemoRunner() if settings.agents.runner == "demo" else KiroCliRunner(settings, external)
     log.info("Iniciando soc-workforce (runner=%s, herramientas autorizables=%d)", settings.agents.runner,
              sum(1 for t in tools if t.available and t.permission == "read_only"))
-    create_server(settings, runner, data_dir, tools).run(transport="stdio")
+    refresh_tlds_in_background()
+    create_server(settings, runner, data_dir, tools, refresh_tlds=True).run(transport="stdio")
 
 
 if __name__ == "__main__":

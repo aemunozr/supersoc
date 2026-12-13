@@ -33,6 +33,37 @@ def test_invalid_setting_value_fails(tmp_path):
         load_settings(bad)
 
 
+def test_invalid_internal_network_fails(tmp_path):
+    text = SETTINGS_PATH.read_text(encoding="utf-8")
+    bad = tmp_path / "settings.toml"
+    bad.write_text(text.replace("internal_networks = [", 'internal_networks = ["no-es-un-cidr", '), encoding="utf-8")
+    with pytest.raises(ValidationError):
+        load_settings(bad)
+
+
+def test_internal_networks_mark_ips_as_not_public():
+    import rules
+    found = rules.mark_internal(rules.extract_indicators("de 203.0.114.7 a 8.8.8.8"), ["203.0.114.0/24"])
+    assert [(i["value"], i["is_public"]) for i in found] == [("203.0.114.7", False), ("8.8.8.8", True)]
+
+
+def test_local_settings_override_by_section(tmp_path):
+    base = tmp_path / "settings.toml"
+    base.write_text(SETTINGS_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "settings.local.toml").write_text(
+        '[privacy]\ninternal_networks = ["203.0.114.0/24"]\n', encoding="utf-8")
+    settings = load_settings(base)
+    assert settings.privacy.internal_networks == ["203.0.114.0/24"]
+    assert settings.privacy.own_public_networks == []          # lo no indicado sigue de settings.toml
+    assert settings.limits.max_rounds == load_settings(base, tmp_path / "no-existe.toml").limits.max_rounds
+
+
+def test_versioned_settings_have_no_organization_networks():
+    import tomllib
+    privacy = tomllib.loads(SETTINGS_PATH.read_text(encoding="utf-8"))["privacy"]
+    assert privacy == {"internal_domains": [], "internal_networks": [], "own_public_networks": []}
+
+
 def test_unknown_setting_key_fails(tmp_path):
     text = SETTINGS_PATH.read_text(encoding="utf-8")
     bad = tmp_path / "settings.toml"

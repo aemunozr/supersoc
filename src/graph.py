@@ -56,12 +56,19 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
     """Construye el grafo. tools debe venir de catalog.check_availability."""
     limits = settings.limits
     db_path = data_dir / "soc.db"
+    notes = catalog.load_notes()
+
+    def turn_budget(used: int) -> int:
+        """Cada turno usa como máximo la mitad de lo que queda, para que el N2 (y las rondas siguientes) no
+        se queden sin consultas porque el N1 gastó todo el presupuesto del caso."""
+        remaining = max(0, limits.max_tool_calls_per_case - used)
+        return (remaining + 1) // 2
 
     def run_turn(agent: str, state: CaseState) -> dict:
         case_id = state["case_id"]
         other = "n2" if agent == "n1" else "n1"
         used = state["tool_calls_used"]
-        budget = max(0, limits.max_tool_calls_per_case - used)
+        budget = turn_budget(used)
         trusted = catalog.trust_tools(tools, agent, state["dynamic_authorized"]) if budget > 0 else []
 
         with closing(store.connect(db_path)) as conn:
@@ -75,6 +82,8 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
                 messages=case["messages"],
                 history=_history(conn, case_id, case["entities"]),
                 dynamic_authorized=state["dynamic_authorized"],
+                notes=notes,
+                own_networks=settings.privacy.own_public_networks,
             )
 
         # Ejecución con reintentos solo para errores técnicos (timeout o fallo de kiro-cli).
@@ -85,7 +94,7 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
                 error, last_status = "Se agotó el tiempo máximo del caso.", "case_timeout"
                 break
             timeout = int(max(1, min(limits.agent_timeout_s, remaining_time)))
-            budget = max(0, limits.max_tool_calls_per_case - used)
+            budget = turn_budget(used)
             output, runs, error = agents.run_agent(runner, agent, prompt, trusted if budget else [],
                                                    timeout, budget, data_dir / "runs" / case_id)
             with closing(store.connect(db_path)) as conn:
@@ -94,6 +103,10 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
                                         session_id=run.session_id, duration_ms=run.duration_ms,
                                         credits=run.credits, exit_code=run.exit_code, stream_path=run.stream_path,
                                         tool_calls=[c.model_dump() for c in run.tool_calls])
+                if runs[0].status == "budget_exceeded":
+                    store.add_limitation(conn, case_id, "system",
+                                         f"{agent.upper()} agotó su presupuesto de {budget} llamadas en este turno"
+                                         + ("; se le pidió concluir con lo obtenido." if len(runs) > 1 else "."))
                 for run in runs:
                     for call in run.tool_calls:
                         if call.status != "completed":
@@ -102,7 +115,8 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
                                                  f"La consulta a {call.tool_id} de {agent.upper()} {text}.")
             used += sum(len(run.tool_calls) for run in runs)
             last_status = runs[-1].status
-            if output is not None or last_status not in ("timeout", "error"):
+            # Un turno que agotó el presupuesto no se repite: volver a empezar gastaría lo mismo otra vez.
+            if output is not None or last_status not in ("timeout", "error") or runs[0].status == "budget_exceeded":
                 break
 
         if output is None:
@@ -172,6 +186,19 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
             return stop(state["stop_reason"])
         last = state["outputs"][-1]
         agent, decision = last["agent"], last["output"]["decision"]
+        pending = last["output"].get("pending_analysis") or []
+        benign = last["output"]["classification"] in rules.BENIGN_CLASSIFICATIONS
+        if decision == "resolve" and agent == "n1" and benign and pending:
+            # El N1 quiere cerrar como benigno con elementos sin analizar: se envía al N2 si quedan rondas.
+            if rules.check_limits({**state, "steps": steps}, limits, time.time(), starting_new_round=True):
+                return stop("resolved")          # sin rondas: finalize lo dejará INCONCLUSIVE
+            with closing(store.connect(db_path)) as conn:
+                store.add_message(conn, state["case_id"], state["round"] + 1, "sistema", "n2", "analysis_request",
+                                  "El N1 propuso un cierre benigno con elementos sin analizar. Analízalos y "
+                                  "confirma o corrige la conclusión: " + "; ".join(pending))
+                store.add_limitation(conn, state["case_id"], "system",
+                                     "N1 propuso un cierre benigno con elementos sin analizar; el caso pasó al N2.")
+            return {"steps": steps, "pending": "n2", "round": state["round"] + 1}
         if decision == "resolve":
             return stop("resolved")
         if state["duplicate_request"]:
@@ -208,7 +235,8 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
                 classification, severity, confidence = "INCONCLUSIVE", "informational", "low"
                 rationale = "Ningún agente entregó un resultado válido."
             else:
-                for rule in (rules.enforce_reputation_rule, rules.enforce_min_hypotheses):
+                for rule in (rules.enforce_reputation_rule, rules.enforce_min_hypotheses,
+                             rules.enforce_pending_analysis):
                     final, reason = rule(final)
                     if reason:
                         store.add_limitation(conn, case_id, "system", reason)
@@ -248,7 +276,8 @@ def start_case(raw_input: str, settings: Settings, data_dir: Path, dynamic_autho
     with closing(store.connect(data_dir / "soc.db")) as conn:
         case_id = store.create_case(conn, raw_input, dynamic_authorized=dynamic_authorized,
                                     parent_case_id=parent_case_id)
-        store.add_entities(conn, case_id, rules.extract_indicators(raw_input), "extractor")
+        indicators = rules.mark_internal(rules.extract_indicators(raw_input), settings.privacy.internal_networks)
+        store.add_entities(conn, case_id, indicators, "extractor")
         for kind in rules.detect_injection(raw_input):
             store.add_limitation(conn, case_id, "system",
                                  f"La entrada contiene un posible intento de inyección de instrucciones "

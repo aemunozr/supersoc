@@ -24,3 +24,12 @@ sync_wait_s = 100                 # segundos que investigate espera antes de dev
 [paths]
 data_dir = "data"
 authorized_file_dirs = []         # carpetas desde las que se pueden analizar archivos
+
+[privacy]
+# Datos que nunca se envían a herramientas externas (GTI, robin, REMnux, Ghidra...). Las IP privadas
+# (10.x, 172.16-31.x, 192.168.x) se bloquean siempre. El hook tool_guard.py lo aplica en cada llamada.
+# Los valores reales de la organización van en config\settings.local.toml (no se versiona);
+# copia config\settings.local.toml.example y complétalo.
+internal_domains = []             # dominios internos, por ejemplo "empresa.local"; cubre sus subdominios
+internal_networks = []            # rangos públicos usados dentro de la red (además de RFC1918), en CIDR
+own_public_networks = []          # IP públicas propias de salida a Internet; el agente las ve marcadas como propias

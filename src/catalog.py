@@ -53,6 +53,15 @@ def load_catalog(path: Path = CATALOG_PATH) -> list[Tool]:
     return tools
 
 
+def load_notes(path: Path = CATALOG_PATH) -> dict[str, str]:
+    """Notas de uso por servidor ("power/servidor" -> texto) de la tabla [notes] del catálogo."""
+    with open(path, "rb") as f:
+        notes = tomllib.load(f).get("notes", {})
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in notes.items()):
+        raise ValueError("La tabla [notes] del catálogo debe tener textos: \"power/servidor\" = \"nota\"")
+    return notes
+
+
 def installed_servers(powers_dir: Path = POWERS_DIR) -> dict[str, set[str]]:
     """Devuelve {power: {servidores}} de los Powers instalados. Solo lee nombres."""
     try:

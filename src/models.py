@@ -2,11 +2,12 @@
 
 Todo lo que entra al sistema (configuración y salida de los agentes) se valida aquí con Pydantic.
 """
+import ipaddress
 import tomllib
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # ---------------------------------------------------------------- Configuración
 
@@ -42,22 +43,55 @@ class PathsConfig(BaseModel):
     authorized_file_dirs: list[str]
 
 
+class PrivacyConfig(BaseModel):
+    """Qué cuenta como dato interno, para no enviarlo a herramientas externas (además de las IP privadas)."""
+    model_config = ConfigDict(extra="forbid")
+    internal_domains: list[str]         # por ejemplo "empresa.local": también cubre sus subdominios
+    internal_networks: list[str]        # CIDR de rangos públicos que se usan dentro de la red
+    own_public_networks: list[str]      # CIDR de las IP públicas propias (salida a Internet)
+
+    @field_validator("internal_networks", "own_public_networks")
+    @classmethod
+    def check_networks(cls, values: list[str]) -> list[str]:
+        for value in values:
+            ipaddress.ip_network(value, strict=False)    # lanza ValueError si no es un CIDR válido
+        return values
+
+    @field_validator("internal_domains")
+    @classmethod
+    def lower_domains(cls, values: list[str]) -> list[str]:
+        return [v.strip().lower().lstrip(".") for v in values if v.strip()]
+
+
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
     limits: Limits
     agents: AgentsConfig
     server: ServerConfig
     paths: PathsConfig
+    privacy: PrivacyConfig
 
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 SETTINGS_PATH = PROJECT_DIR / "config" / "settings.toml"
 
 
-def load_settings(path: Path = SETTINGS_PATH) -> Settings:
-    """Lee y valida la configuración. Un valor inválido o una clave desconocida lanza ValidationError."""
+def load_settings(path: Path = SETTINGS_PATH, local_path: Path | None = None) -> Settings:
+    """Lee y valida la configuración. Un valor inválido o una clave desconocida lanza ValidationError.
+
+    Si existe settings.local.toml (junto a settings.toml), sus claves reemplazan a las de settings.toml
+    sección por sección. Así los datos de la organización no quedan en el repositorio.
+    """
     with open(path, "rb") as f:
-        return Settings.model_validate(tomllib.load(f))
+        data = tomllib.load(f)
+    local_path = local_path or path.with_name("settings.local.toml")
+    if local_path.exists():
+        with open(local_path, "rb") as f:
+            for section, values in tomllib.load(f).items():
+                if not isinstance(values, dict):
+                    raise ValueError(f"settings.local.toml: '{section}' debe ser una sección [{section}]")
+                data.setdefault(section, {}).update(values)
+    return Settings.model_validate(data)
 
 
 # ---------------------------------------------------------------- Valores permitidos
@@ -129,6 +163,9 @@ class AgentOutput(BaseModel):
     confidence_rationale: str = Field(min_length=1)
     limitations: list[str] = []
     recommendations: list[str] = []     # para el analista; el sistema nunca las ejecuta
+    # Archivos, scripts o binarios relevantes cuyo contenido no se analizó. Un caso benigno con elementos
+    # pendientes pasa al N2 (si quedan rondas) o queda INCONCLUSIVE.
+    pending_analysis: list[str] = []
     decision: Decision
     message: AgentMessage | None = None
 

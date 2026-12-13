@@ -10,6 +10,9 @@ Estas reglas se aplican en código: no dependen de que el agente obedezca su pro
 import hashlib
 import ipaddress
 import re
+import time
+import urllib.request
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from models import AgentOutput, Limits
@@ -49,10 +52,58 @@ def refang(text: str) -> str:
 
 URL_RE = re.compile(r"\b(?:https?|ftp)://[^\s<>\"'()\[\]{}]+", re.IGNORECASE)
 EMAIL_RE = re.compile(r"\b[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,24}\b", re.IGNORECASE)
-DOMAIN_RE = re.compile(r"\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b", re.IGNORECASE)
+# Sin letras, dígitos, "_", "." ni "-" pegados: así "A08_4.46.155.003.exe" no deja el trozo "46.155.003.exe".
+DOMAIN_RE = re.compile(r"(?<![\w.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?![\w-])", re.IGNORECASE)
+# Versiones con forma de IP: "FileVersion: 2.7.0.0" o "Chrome/158.0.0.0" (producto/versión, una sola barra).
+VERSION_LABEL_RE = re.compile(r"version[\"'\s:=]*$", re.IGNORECASE)
+PRODUCT_VERSION_RE = re.compile(r"[A-Za-z]/$")
+
+# TLD válidos según IANA (config/iana_tlds.txt). Descarta código como "json.parse" o "a.push".
+# shortcut: lista fija descargada el 2026-12-12; actualizar el archivo si IANA añade TLD nuevos.
+TLD_FILE = Path(__file__).resolve().parent.parent / "config" / "iana_tlds.txt"
+TLD_URL = "https://data.iana.org/TLD/tlds-alpha-by-domain.txt"
+
+
+def parse_tlds(text: str) -> set[str]:
+    return {line.strip().lower() for line in text.splitlines() if line.strip() and not line.startswith("#")}
+
+
+IANA_TLDS = parse_tlds(TLD_FILE.read_text(encoding="utf-8"))
+
+
+def refresh_tlds(max_age_hours: float = 24, fetch=None) -> str:
+    """Descarga la lista de IANA si el archivo local tiene más de max_age_hours. Devuelve qué pasó.
+
+    Si la descarga falla o el contenido no es una lista válida, se conserva la lista anterior.
+    fetch permite a las pruebas sustituir la descarga.
+    """
+    global IANA_TLDS
+    if time.time() - TLD_FILE.stat().st_mtime < max_age_hours * 3600:
+        return "vigente"
+    try:
+        text = fetch() if fetch else urllib.request.urlopen(TLD_URL, timeout=30).read().decode("utf-8")
+    except Exception as exc:              # sin red o certificado: se sigue con la lista anterior
+        return f"sin cambios: no se pudo descargar ({type(exc).__name__})"
+    tlds = parse_tlds(text)
+    # Comprobación mínima: cabecera de IANA, más de 1000 TLD y los básicos presentes.
+    if not text.startswith("# Version") or len(tlds) < 1000 or not {"com", "net", "org", "cl"} <= tlds:
+        return "sin cambios: el contenido descargado no parece la lista de IANA"
+    temporary = TLD_FILE.with_suffix(".tmp")
+    temporary.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
+    temporary.replace(TLD_FILE)           # reemplazo completo: nunca queda un archivo a medias
+    IANA_TLDS = tlds
+    return f"actualizada: {len(tlds)} TLD ({text.splitlines()[0]})"
 IPV4_RE = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
 IPV6_RE = re.compile(r"(?<![0-9a-f:])[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}(?![0-9a-f:])", re.IGNORECASE)
 # Un hash es una secuencia hexadecimal de longitud exacta, sin más caracteres hex pegados.
+# Atributo de namespace XML justo antes de una URL (eventos de Windows y Sysmon).
+XMLNS_RE = re.compile(r"xmlns(?::\w+)?\s*=\s*[\"']?$", re.IGNORECASE)
+# Etiqueta de identificador justo antes de un valor: AgentId, CompositeId, agent_id, SessionID, ProcessGuid.
+# Distingue mayúsculas a propósito: "Android" o "paid" no son etiquetas de ID.
+# También claves JSON ("aid":"…", "cid":"…", "id": "…") y rutas de ARN de GuardDuty (detector/…, finding/…).
+ID_LABEL_RE = re.compile(
+    r"(?:\b(?:id|aid|cid|uuid|guid)|[a-z]Id|_id|ID|[gG]uid|GUID|\b(?:detector|finding)/)"
+    r"[\"']?\s*[:=]?\s*[\"']?\s*$")
 HASH_RES = {
     "md5": re.compile(r"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])", re.IGNORECASE),
     "sha1": re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])", re.IGNORECASE),
@@ -90,7 +141,7 @@ def _classify_name(text: str, start: int, value: str) -> list[str]:
     """
     extension = value.rsplit(".", 1)[1]
     if extension not in FILE_EXTENSIONS:
-        return ["domain"]
+        return ["domain"] if extension in IANA_TLDS else []   # "json.parse": ni dominio ni archivo
     if extension not in AMBIGUOUS_EXTENSIONS:
         return ["file"]
     before = text[max(0, start - 40):start]
@@ -122,6 +173,9 @@ def extract_indicators(text: str) -> list[dict]:
 
     # El host de una URL y el dominio de un correo son dominios siempre, aunque terminen en .zip.
     for match in URL_RE.finditer(text):
+        if XMLNS_RE.search(text[max(0, match.start() - 20):match.start()]):
+            taken.append(match.span())  # namespace de XML (xmlns='http://schemas...'): no es un indicador
+            continue
         url = match.group().rstrip(".,;:!?")
         add("url", url)
         host = urlsplit(url).hostname
@@ -144,6 +198,9 @@ def extract_indicators(text: str) -> list[dict]:
             add(kind, value, ambiguous=len(kinds) > 1)
 
     for match in IPV4_RE.finditer(text):
+        before = text[max(0, match.start() - 30):match.start()]
+        if VERSION_LABEL_RE.search(before) or PRODUCT_VERSION_RE.search(before):
+            continue                    # es un número de versión, no una IP
         try:
             add("ip", match.group(), _is_public_ip(match.group()))
         except ValueError:
@@ -158,9 +215,34 @@ def extract_indicators(text: str) -> list[dict]:
 
     for kind, pattern in HASH_RES.items():
         for match in pattern.finditer(text):
-            add(kind, match.group().lower())
+            if not _is_labeled_id(text, match.start()):
+                add(kind, match.group().lower())
 
     return found
+
+
+def mark_internal(indicators: list[dict], internal_networks: list[str]) -> list[dict]:
+    """Marca como no públicas las IP de rangos públicos que la organización usa internamente."""
+    networks = [ipaddress.ip_network(n, strict=False) for n in internal_networks]
+    for item in indicators:
+        if item["type"] == "ip" and any(ipaddress.ip_address(item["value"]) in n for n in networks):
+            item["is_public"] = False
+    return indicators
+
+
+def _is_labeled_id(text: str, start: int) -> bool:
+    """True si el valor hexadecimal es un identificador (AgentId, CompositeId, agent_id...) y no un hash.
+
+    Se mira la etiqueta justo antes del valor ("agent_id=<hex>") y antes de la "palabra" que lo contiene,
+    para cubrir también los IDs compuestos como "CompositeId: <hex>:ind:<hex>:...".
+    """
+    if ID_LABEL_RE.search(text[max(0, start - 40):start]):
+        return True
+    word_start = max(text.rfind(c, 0, start) for c in " \t\r\n") + 1
+    # Solo IDs compuestos unidos por ":" (a:ind:b); en un JSON sin espacios la "palabra" cruza otros campos.
+    if re.search(r"[\"',;=]", text[word_start:start]):
+        return False
+    return bool(ID_LABEL_RE.search(text[max(0, word_start - 40):word_start]))
 
 
 # ---------------------------------------------------------------- Límites y loops
@@ -249,6 +331,15 @@ def enforce_reputation_rule(output: AgentOutput) -> tuple[AgentOutput, str | Non
     return _downgrade(output, reason), reason
 
 
+def enforce_pending_analysis(output: AgentOutput) -> tuple[AgentOutput, str | None]:
+    """No se cierra como benigno un caso con archivos, scripts o binarios relevantes sin analizar."""
+    if output.classification not in BENIGN_CLASSIFICATIONS or not output.pending_analysis:
+        return output, None
+    reason = (f"Se propuso {output.classification} con elementos sin analizar "
+              f"({'; '.join(output.pending_analysis)[:300]}); se clasifica como INCONCLUSIVE.")
+    return _downgrade(output, reason), reason
+
+
 def enforce_min_hypotheses(output: AgentOutput) -> tuple[AgentOutput, str | None]:
     """Toda conclusión distinta de INCONCLUSIVE debe haber comparado al menos dos hipótesis."""
     if output.classification == "INCONCLUSIVE" or len(output.hypotheses) >= 2:
@@ -265,7 +356,17 @@ def _source_matches_tool(source: str, tool_id: str) -> bool:
     accepted = {"/".join(parts), "/".join(parts[-2:]), parts[-1]}
     if len(parts) >= 2:
         accepted.add(parts[-2])
-    return source in accepted
+    # La cita puede llevar texto añadido, como "@.../falcon_execute_tool (falcon_get_detection_details)".
+    # Se busca el nombre como palabra completa: "ask_gti_agent_v2" no cuenta como "ask_gti_agent".
+    if any(re.search(r"(?<![\w/-])" + re.escape(form) + r"(?![\w-])", source) for form in accepted):
+        return True
+    # Herramientas que ejecutan otras por nombre: el agente suele citar la interna (falcon_search_ngsiem).
+    inner = DISPATCHERS.get(parts[-1])
+    return bool(inner and re.search(inner, source))
+
+
+# Despachador -> patrón de las herramientas internas que ejecuta (falcon-mcp en modo dinámico).
+DISPATCHERS = {"falcon_execute_tool": r"(?<![\w-])falcon_[a-z_]+(?![\w-])"}
 
 
 def drop_unbacked_evidence(output: AgentOutput, completed_tools: list[str]) -> tuple[AgentOutput, list[dict]]:

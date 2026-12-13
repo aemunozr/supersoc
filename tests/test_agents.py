@@ -62,7 +62,7 @@ def test_prompt_contains_what_the_agent_needs():
 
     assert "- @threat-intelligence/gti-agentic [EXTERNA]: ask_gti_agent" in prompt
     assert "como máximo 7 llamadas" in prompt
-    assert "ip: 10.0.0.5 (privada)" in prompt
+    assert "ip: 10.0.0.5 (interna: no enviar a herramientas externas)" in prompt
     assert "domain: evil.zip (AMBIGUO)" in prompt and "ambas posibilidades" in prompt
     assert "SOC-1 (2026-12-01): VALIDADO como FALSE_POSITIVE" in prompt
     assert "SOC-2 (2026-12-02): NO VALIDADO (propuesta de agente: TRUE_POSITIVE)" in prompt
@@ -70,6 +70,18 @@ def test_prompt_contains_what_the_agent_needs():
     assert "Análisis dinámico: NO autorizado." in prompt
     assert re.search(r"Fecha y hora actual: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ \(UTC\)", prompt)
     assert '"decision"' in prompt                                     # el esquema va incluido
+
+
+def test_server_notes_appear_next_to_their_tools():
+    notes = {"threat-intelligence/gti-agentic": "Usa  hashes\n completos."}
+    prompt = agents.build_prompt("n1", "x", "n", [], [GTI], 5, notes=notes)
+    assert "- @threat-intelligence/gti-agentic [EXTERNA]: ask_gti_agent\n  Uso: Usa hashes completos." in prompt
+
+
+def test_project_catalog_notes_load():
+    import catalog
+    notes = catalog.load_notes()
+    assert "-1days" in notes["exposure-hunting/cisco-secure-access"]
 
 
 def test_prompt_without_tools_says_so():
@@ -132,6 +144,15 @@ def test_invalid_twice_gives_up(tmp_path):
     fake = FakeRunner([ok("nada"), ok("tampoco")])
     output, runs, error = agents.run_agent(fake, "n1", "p", [], 60, 5, tmp_path)
     assert output is None and len(runs) == 2 and "tras una corrección" in error
+
+
+def test_budget_exceeded_is_asked_to_conclude(tmp_path):
+    cut = RunResult(status="budget_exceeded", error="presupuesto", session_id="sess_cut")
+    fake = FakeRunner([cut, ok(answer(VALID))])
+    output, runs, error = agents.run_agent(fake, "n1", "p", ["@x"], 60, 5, tmp_path)
+    assert output is not None and error is None and len(runs) == 2
+    assert fake.calls[1]["resume_session"] == "sess_cut"
+    assert fake.calls[1]["trust_tools"] == [] and "No llames más herramientas" in fake.calls[1]["prompt"]
 
 
 @pytest.mark.parametrize("status", ["auth_error", "timeout", "error", "budget_exceeded"])

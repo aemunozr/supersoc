@@ -50,6 +50,11 @@ def test_missing_login_is_auth_error(stderr):
     assert result.status == "auth_error" and "kiro-cli login" in result.error
 
 
+def test_session_id_is_known_even_if_the_run_is_cut():
+    result = runner.parse_stream(sample_lines()[:5])     # sin metadata ni runFinished
+    assert result.session_id == "sess_test"
+
+
 def test_empty_output_is_error_with_stderr():
     result = runner.parse_stream([], stderr="algo falló", exit_code=2)
     assert result.status == "error" and "algo falló" in result.error

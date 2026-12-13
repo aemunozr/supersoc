@@ -8,6 +8,20 @@
 # external = true: los datos salen de la organización; solo se le envían indicadores públicos.
 # capability: descripción original del MCP (en su idioma), recortada.
 # Las herramientas de dynamic-analysis solo se autorizan al N2 y con autorización explícita del caso.
+#
+# [notes]: indicaciones de uso por servidor que el agente ve junto a sus herramientas. Salen de los casos reales.
+
+[notes]
+"exposure-hunting/cisco-secure-access" = """Las herramientas get_activity* y get_*_by_timerange* solo aceptan tiempos relativos \
+(por ejemplo from_time "-1days" y to_time "now"); con fechas ISO 8601 la API responde 400. Además no filtran por \
+equipo, usuario ni dominio: devuelven actividad de toda la organización y la respuesta se trunca. Para un indicador \
+concreto usa investigate_domain, get_domain_categorization o search_domain_across_lists."""
+"exposure-hunting/falcon-mcp" = """Modo dinámico: primero falcon_search_tools con tool_names=[herramienta] para ver \
+sus parámetros, luego falcon_execute_tool. En NG-SIEM acota el rango de tiempo y el número de filas (head) y comprueba \
+job.parsed_query: una palabra no reconocida se convierte en texto libre sin dar error. Las respuestas de más de \
+30.000 caracteres se truncan: filtra por equipo o proceso en vez de pedir listados amplios."""
+"exposure-hunting/panos" = """Filtra get_traffic_logs y similares por IP o regla y pide pocos registros: las \
+respuestas de más de 30.000 caracteres se truncan y no se pueden leer completas."""
 
 [[tool]]
 power = "dynamic-analysis"

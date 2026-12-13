@@ -176,6 +176,49 @@ def test_tool_can_be_cited_in_several_forms(source):
     assert dropped == []
 
 
+@pytest.mark.parametrize("source", [
+    f"{GTI} (consulta del hash)",                      # caso real: el agente añadió la herramienta interna
+    "gti-agentic/ask_gti_agent y continue_chat",
+    f"input + {GTI}",
+])
+def test_tool_cited_with_extra_text_is_accepted(source):
+    evidence = [{"kind": "observed", "source": source, "summary": "Malicioso"}]
+    _, dropped = rules.drop_unbacked_evidence(output("TRUE_POSITIVE", evidence=evidence), [GTI])
+    assert dropped == []
+
+
+@pytest.mark.parametrize("source", ["ask_gti_agent_v2", "falcon-mcp (falcon_search_detections)", "otra cosa"])
+def test_similar_names_or_other_tools_are_still_dropped(source):
+    evidence = [{"kind": "observed", "source": source, "summary": "Malicioso"}]
+    _, dropped = rules.drop_unbacked_evidence(output("TRUE_POSITIVE", evidence=evidence), [GTI])
+    assert len(dropped) == 1
+
+
+FALCON_EXEC = "@exposure-hunting/falcon-mcp/falcon_execute_tool"
+
+
+@pytest.mark.parametrize("source", ["@exposure-hunting/falcon-mcp/falcon_search_ngsiem",   # caso real 2a0ed5
+                                    "falcon_search_detections", "falcon-mcp (falcon_search_hosts)"])
+def test_falcon_inner_tools_are_backed_by_execute_tool(source):
+    evidence = [{"kind": "observed", "source": source, "summary": "Cadena de procesos"}]
+    _, dropped = rules.drop_unbacked_evidence(output("TRUE_POSITIVE", evidence=evidence), [FALCON_EXEC])
+    assert dropped == []
+
+
+def test_falcon_inner_tool_without_execute_tool_is_dropped():
+    evidence = [{"kind": "observed", "source": "falcon_search_ngsiem", "summary": "Cadena de procesos"}]
+    search_only = "@exposure-hunting/falcon-mcp/falcon_search_tools"
+    _, dropped = rules.drop_unbacked_evidence(output("TRUE_POSITIVE", evidence=evidence), [search_only])
+    assert len(dropped) == 1
+
+
+def test_benign_with_pending_analysis_becomes_inconclusive():
+    result, reason = rules.enforce_pending_analysis(output(pending_analysis=["_tmp_sp\\v.js (SHA256 75b5…)"]))
+    assert result.classification == "INCONCLUSIVE" and "v.js" in reason
+    result, reason = rules.enforce_pending_analysis(output("TRUE_POSITIVE", pending_analysis=["x"]))
+    assert result.classification == "TRUE_POSITIVE" and reason is None
+
+
 def test_nothing_dropped_returns_same_output():
     original = output()
     result, dropped = rules.drop_unbacked_evidence(original, [])

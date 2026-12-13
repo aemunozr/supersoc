@@ -88,6 +88,9 @@ def parse_stream(lines: list[str], stderr: str = "", exit_code: int | None = 0) 
             continue                   # línea que no es JSON: se ignora
         kind = event.get("type")
         data = event.get("data", {})
+        # Casi todos los eventos llevan sessionId: así se conoce aunque el proceso se corte antes de terminar.
+        if isinstance(data, dict) and data.get("sessionId") and not result["session_id"]:
+            result["session_id"] = data["sessionId"]
 
         update = _tool_update(event)
         if update:
@@ -227,10 +230,15 @@ def execute(command: list[str], prompt: str, timeout_s: int, tool_budget: int,
 
 
 class KiroCliRunner:
-    """Ejecuta los agentes reales con kiro-cli."""
+    """Ejecuta los agentes reales con kiro-cli.
 
-    def __init__(self, settings: Settings):
+    external_tools: IDs del catálogo que envían datos fuera de la organización. El hook tool_guard.py
+    bloquea las llamadas a esas herramientas que lleven IP o nombres internos.
+    """
+
+    def __init__(self, settings: Settings, external_tools: set[str] = frozenset()):
         self.settings = settings
+        self.external_tools = set(external_tools)
 
     def build_command(self, agent: str, trust_tools: list[str], resume_session: str | None = None) -> list[str]:
         model = self.settings.agents.n1_model if agent == "n1" else self.settings.agents.n2_model
@@ -254,6 +262,9 @@ class KiroCliRunner:
         env.update({
             "SOC_WORKFORCE_CHILD": "1",        # el servidor rechaza investigaciones desde un proceso hijo
             "SOC_ALLOWED_TOOLS": ",".join(trust_tools),   # lista blanca que aplica tool_guard.py
+            "SOC_EXTERNAL_TOOLS": ",".join(sorted(self.external_tools & set(trust_tools))),
+            "SOC_INTERNAL_DOMAINS": ",".join(self.settings.privacy.internal_domains),
+            "SOC_INTERNAL_NETWORKS": ",".join(self.settings.privacy.internal_networks),
             "LANGSMITH_TRACING": "false",      # sin telemetría de LangChain/LangSmith
             "LANGCHAIN_TRACING_V2": "false",
         })

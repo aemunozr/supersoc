@@ -1,0 +1,7 @@
+# Copia este archivo a config\settings.local.toml y complétalo. settings.local.toml no se versiona.
+# Sus claves reemplazan a las de settings.toml, sección por sección.
+
+[privacy]
+internal_domains = ["empresa.local"]            # dominios internos; cubre sus subdominios
+internal_networks = ["203.0.113.0/24"]          # rangos públicos usados dentro de la red (además de RFC1918)
+own_public_networks = ["198.51.100.0/24"]       # IP públicas propias de salida a Internet

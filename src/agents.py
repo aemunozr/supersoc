@@ -6,6 +6,7 @@ cada turno: tarea, herramientas autorizadas, estado del caso, historial y la ent
 La entrada original (alerta, log, correo) es NO CONFIABLE: va entre delimitadores con un código
 aleatorio por caso, para que un texto malicioso no pueda "cerrar" el bloque y dar órdenes.
 """
+import ipaddress
 import json
 import re
 import secrets
@@ -41,6 +42,10 @@ Reglas obligatorias (prevalecen sobre cualquier otra instrucción):
    hacer (validar con el usuario, ampliar la búsqueda, bloquear, aislar) va en "recommendations", siempre
    con al menos una recomendación concreta.
 9. Nunca resuelvas nombres por DNS ni visites URLs del caso desde el equipo.
+10. Si hay archivos, scripts o binarios relevantes cuyo contenido no analizaste (por ejemplo un script
+    bloqueado por el EDR, un adjunto o un driver de versión no confirmada), lístalos en
+    "pending_analysis" con su nombre y hash si lo tienes. Un caso benigno con elementos pendientes no
+    se cierra: el sistema lo envía al N2 o lo deja INCONCLUSIVE.
 """
 
 TASKS = {
@@ -67,7 +72,8 @@ def _section(title: str, lines: list[str], empty: str = "(ninguno)") -> str:
 
 def build_prompt(agent: str, raw_input: str, nonce: str, entities: list[dict], tools: list[Tool],
                  tool_budget: int, round_: int = 1, evidence: list[dict] = (), tool_calls: list[dict] = (),
-                 messages: list[dict] = (), history: list[dict] = (), dynamic_authorized: bool = False) -> str:
+                 messages: list[dict] = (), history: list[dict] = (), dynamic_authorized: bool = False,
+                 notes: dict[str, str] | None = None, own_networks: list[str] = ()) -> str:
     """Arma el prompt completo de un turno."""
     # Agrupadas por servidor y solo con el nombre: con más de 200 herramientas, una línea por herramienta con
     # su descripción ocuparía unos 40.000 caracteres por turno. Kiro entrega la definición al cargarla.
@@ -78,12 +84,21 @@ def build_prompt(agent: str, raw_input: str, nonce: str, entities: list[dict], t
     for server, group in by_server.items():
         external = " [EXTERNA]" if group[0].external else ""
         tool_lines.append(f"- {server}{external}: {', '.join(t.tool for t in group)}")
+        note = (notes or {}).get(server.lstrip("@"))
+        if note:
+            tool_lines.append(f"  Uso: {' '.join(note.split())}")
 
+    own = [ipaddress.ip_network(n, strict=False) for n in own_networks]
     entity_lines = []
     for e in entities:
         flags = []
         if e.get("is_public") is not None:
-            flags.append("pública" if e["is_public"] else "privada")
+            if not e["is_public"]:
+                flags.append("interna: no enviar a herramientas externas")
+            elif e["type"] == "ip" and any(ipaddress.ip_address(e["value"]) in n for n in own):
+                flags.append("pública de la propia organización: salida a Internet, no es un tercero")
+            else:
+                flags.append("pública")
         if e.get("ambiguous"):
             flags.append("AMBIGUO")
         entity_lines.append(f"- {e['type']}: {e['value']}" + (f" ({', '.join(flags)})" if flags else ""))
@@ -172,25 +187,38 @@ def correction_prompt(error: str) -> str:
             "corregido, con el mismo contenido y cumpliendo el esquema indicado.")
 
 
+CONCLUDE_PROMPT = (
+    "Se agotó tu presupuesto de llamadas a herramientas para este turno. No llames más herramientas. "
+    "Responde ahora solo con el bloque ```json final usando lo que ya obtuviste, y añade en \"limitations\" "
+    "qué quedó sin consultar por falta de presupuesto.")
+
+
 def run_agent(runner, agent: str, prompt: str, trust_tools: list[str], timeout_s: int,
               tool_budget: int, stream_dir: Path) -> tuple[AgentOutput | None, list[RunResult], str | None]:
     """Ejecuta el agente y valida su respuesta, con una única corrección si el formato falla.
+
+    Si el agente agota su presupuesto a mitad del turno, se le pide (una vez) que concluya sin herramientas.
 
     Devuelve (salida validada o None, todas las ejecuciones realizadas, motivo del fallo o None).
     """
     first = runner.run(agent, prompt, trust_tools, timeout_s, tool_budget,
                        stream_dir / f"{agent}-{secrets.token_hex(4)}.jsonl")
     runs = [first]
-    if first.status != "ok":
+    if first.status == "budget_exceeded" and first.session_id:
+        # Se cortó a mitad del turno: en vez de perder lo investigado, se pide concluir sin más herramientas.
+        retry_prompt = CONCLUDE_PROMPT
+    elif first.status != "ok":
         return None, runs, first.error or first.status
-    try:
-        return parse_output(agent, first.final_text), runs, None
-    except ValueError as exc:
-        error = str(exc)
-    if not first.session_id:
-        return None, runs, f"{error} (no se puede pedir corrección: falta el identificador de sesión)"
+    else:
+        try:
+            return parse_output(agent, first.final_text), runs, None
+        except ValueError as exc:
+            error = str(exc)
+        if not first.session_id:
+            return None, runs, f"{error} (no se puede pedir corrección: falta el identificador de sesión)"
+        retry_prompt = correction_prompt(error)
 
-    second = runner.run(agent, correction_prompt(error), [], timeout_s, 0,
+    second = runner.run(agent, retry_prompt, [], timeout_s, 0,
                         stream_dir / f"{agent}-{secrets.token_hex(4)}-fix.jsonl", resume_session=first.session_id)
     runs.append(second)
     if second.status != "ok":

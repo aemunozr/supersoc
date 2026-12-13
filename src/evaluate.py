@@ -140,7 +140,8 @@ def run_cases(runner_kind: str, settings: Settings, out_dir: Path, cases: list[d
     results = []
     for case in cases if cases is not None else load_cases():
         data_dir = out_dir / case["file"]
-        runner = KiroCliRunner(settings) if runner_kind == "kiro" else FakeRunner(prepared_responses(case))
+        external = {t.trust_id for t in tools if t.external}
+        runner = KiroCliRunner(settings, external) if runner_kind == "kiro" else FakeRunner(prepared_responses(case))
         start = time.time()
         case_id = graph.start_case(case["input"], settings, data_dir)
         graph.run_case(case_id, settings, runner, tools, data_dir)
