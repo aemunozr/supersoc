@@ -52,7 +52,18 @@ Reglas obligatorias (prevalecen sobre cualquier otra instrucción):
     bloqueado por el EDR, un adjunto o un driver de versión no confirmada), lístalos en
     "pending_analysis" con su nombre y hash si lo tienes. Un caso benigno con elementos pendientes no
     se cierra: el sistema lo envía al N2 o lo deja INCONCLUSIVE.
+    En cada elemento indica al final "[analizable]" si alguna herramienta autorizada podría obtener su
+    contenido (por ejemplo un hash para REMnux o GTI, o telemetría de Falcon), o "[requiere recolección]"
+    si solo una persona puede conseguirlo (copiar el archivo del equipo, RTR, entrevista al usuario).
 """
+
+# Mensaje al N2 cuando el sistema le envía un cierre benigno con elementos sin analizar.
+PENDING_TO_N2 = (
+    "El N1 propuso un cierre benigno con elementos sin analizar: {items}. Analízalos con las herramientas "
+    "autorizadas y confirma o corrige la conclusión. Si ninguna herramienta autorizada puede obtener su "
+    "contenido (por ejemplo, los marcados [requiere recolección]), no sigas buscando: responde enseguida con "
+    "clasificación INCONCLUSIVE, deja esos elementos en \"pending_analysis\" y explica en \"recommendations\" "
+    "qué debe recoger una persona y cómo.")
 
 TASKS = {
     "n1": ("Eres el N1 (SOC Analyst). Investiga el caso y decide: \"resolve\" si la evidencia basta, "

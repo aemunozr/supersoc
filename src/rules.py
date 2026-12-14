@@ -348,6 +348,11 @@ def enforce_refutations(output: AgentOutput) -> tuple[AgentOutput, str | None]:
                                      "limitations": output.limitations + [reason]}), reason
 
 
+def needs_collection(item: str) -> bool:
+    """True si el agente marcó el elemento pendiente como "[requiere recolección]" (solo una persona puede obtenerlo)."""
+    return bool(re.search(r"\[\s*requiere\s+recolecci[oó]n\s*\]", item, re.IGNORECASE))
+
+
 def enforce_pending_analysis(output: AgentOutput) -> tuple[AgentOutput, str | None]:
     """No se cierra como benigno un caso con archivos, scripts o binarios relevantes sin analizar."""
     if output.classification not in BENIGN_CLASSIFICATIONS or not output.pending_analysis:

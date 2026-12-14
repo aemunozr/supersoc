@@ -193,10 +193,16 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
             # El N1 quiere cerrar como benigno con elementos sin analizar: se envía al N2 si quedan rondas.
             if rules.check_limits({**state, "steps": steps}, limits, time.time(), starting_new_round=True):
                 return stop("resolved")          # sin rondas: finalize lo dejará INCONCLUSIVE
+            if all(rules.needs_collection(item) for item in pending):
+                # Nada que el N2 pueda analizar con sus herramientas: escalar solo gastaría créditos.
+                with closing(store.connect(db_path)) as conn:
+                    store.add_limitation(conn, state["case_id"], "system",
+                                         "Los elementos sin analizar requieren recolección por una persona; "
+                                         "no se envió al N2 porque sus herramientas no pueden obtenerlos.")
+                return stop("resolved")          # finalize lo dejará INCONCLUSIVE
             with closing(store.connect(db_path)) as conn:
                 store.add_message(conn, state["case_id"], state["round"] + 1, "sistema", "n2", "analysis_request",
-                                  "El N1 propuso un cierre benigno con elementos sin analizar. Analízalos y "
-                                  "confirma o corrige la conclusión: " + "; ".join(pending))
+                                  agents.PENDING_TO_N2.format(items="; ".join(pending)))
                 store.add_limitation(conn, state["case_id"], "system",
                                      "N1 propuso un cierre benigno con elementos sin analizar; el caso pasó al N2.")
             return {"steps": steps, "pending": "n2", "round": state["round"] + 1}

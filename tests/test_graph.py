@@ -248,8 +248,25 @@ def test_benign_with_pending_analysis_goes_to_n2(tmp_path):
                     tool_calls=[ToolCall(tool_id="@static-analysis/remnux/analyze_file", status="completed")])]
     reason, case, fake = run(tmp_path, responses)
     assert [c["agent"] for c in fake.calls] == ["n1", "n2"]
-    assert "Analízalos y confirma o corrige la conclusión: v.js bloqueado por Falcon" in fake.calls[1]["prompt"]
+    assert "elementos sin analizar: v.js bloqueado por Falcon. Analízalos" in fake.calls[1]["prompt"]
     assert reason == "resolved" and case["verdict"]["classification"] == "BENIGN_TRUE_POSITIVE"
+
+
+def test_pending_items_that_need_collection_do_not_go_to_n2(tmp_path):
+    pending = ["InstallAlertsConsumer.mof sin contenido [requiere recolección]",
+               "actualizar.bat versión de las 15:50Z [Requiere recolección]"]
+    _, case, fake = run(tmp_path, [ok(benign(pending_analysis=pending), tool_calls=FALCON_CALL)])
+    assert [c["agent"] for c in fake.calls] == ["n1"]                 # sin gasto en el N2
+    assert case["verdict"]["classification"] == "INCONCLUSIVE"
+    assert "requieren recolección por una persona" in limitations(case)
+
+
+def test_mixed_pending_items_still_go_to_n2_with_instructions(tmp_path):
+    pending = ["hash de v.js para GTI [analizable]", "archivo .mof [requiere recolección]"]
+    responses = [ok(benign(pending_analysis=pending), tool_calls=FALCON_CALL), ok(out(n2=True))]
+    _, _, fake = run(tmp_path, responses)
+    assert [c["agent"] for c in fake.calls] == ["n1", "n2"]
+    assert "no sigas buscando: responde enseguida con clasificación INCONCLUSIVE" in fake.calls[1]["prompt"]
 
 
 def test_benign_with_pending_analysis_and_no_rounds_left_is_inconclusive(tmp_path):
