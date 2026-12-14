@@ -212,6 +212,26 @@ def test_falcon_inner_tool_without_execute_tool_is_dropped():
     assert len(dropped) == 1
 
 
+def test_refuted_without_observed_evidence_becomes_unlikely():
+    evidence = [{"kind": "observed", "source": "input", "summary": "Alerta"},
+                {"kind": "unavailable", "source": "input", "summary": "Sin telemetría de red"},
+                {"kind": "observed", "source": FALCON_EXEC, "summary": "El driver es la versión parcheada"}]
+    hypotheses = [{"statement": "BYOVD", "contradicting": [1], "status": "refuted"},          # caso real 2a0ed5
+                  {"statement": "Payload remoto", "contradicting": [2], "status": "refuted"},
+                  {"statement": "Actualización Dell", "supporting": [0], "status": "supported"}]
+    result, reason = rules.enforce_refutations(output("TRUE_POSITIVE", evidence=evidence, hypotheses=hypotheses))
+    assert [h.status for h in result.hypotheses] == ["unlikely", "refuted", "supported"]
+    assert "BYOVD" in reason and reason in result.limitations
+
+
+def test_well_supported_refutations_are_unchanged():
+    hypotheses = [{"statement": "Maliciosa", "contradicting": [0], "status": "refuted"},
+                  {"statement": "Legítima", "supporting": [0], "status": "supported"}]
+    original = output("TRUE_POSITIVE", hypotheses=hypotheses)
+    result, reason = rules.enforce_refutations(original)
+    assert reason is None and result is original
+
+
 def test_benign_with_pending_analysis_becomes_inconclusive():
     result, reason = rules.enforce_pending_analysis(output(pending_analysis=["_tmp_sp\\v.js (SHA256 75b5…)"]))
     assert result.classification == "INCONCLUSIVE" and "v.js" in reason

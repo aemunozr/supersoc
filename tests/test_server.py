@@ -55,8 +55,26 @@ def test_tools_are_listed(tmp_path):
         async with Client(srv) as client:
             return sorted(t.name for t in (await client.list_tools()).tools)
 
-    assert asyncio.run(go()) == ["add_feedback", "get_case", "get_metrics", "investigate", "reinvestigate",
-                                 "search_cases"]
+    assert asyncio.run(go()) == ["add_feedback", "audit_cases", "get_case", "get_metrics", "investigate",
+                                 "reinvestigate", "search_cases"]
+
+
+def test_cases_are_audited_on_close_and_listed(tmp_path):
+    srv, data_dir = make(tmp_path, FakeRunner([RunResult(status="auth_error", error="sin sesión")]))
+    _, report = call(srv, "investigate", input="alerta sin sesión")
+    case_id = report.split()[4]
+    for _ in range(40):                                  # la auditoría corre justo después del cierre
+        _, text = call(srv, "audit_cases")
+        if case_id in text:
+            break
+        time.sleep(0.1)
+    assert f"| {case_id} | medium | reglas | auth_error |" in text
+    _, text = call(srv, "get_case", case_id=case_id)
+    assert "## Auditoría del proceso\n- [medium] (reglas) auth_error" in text
+    _, text = call(srv, "get_metrics")
+    assert "Hallazgos: 0 graves" in text and "1 medios" in text
+    is_error, text = call(srv, "audit_cases", severity="crítica")
+    assert is_error and "high, medium o low" in text
 
 
 def test_investigate_returns_the_report(tmp_path):

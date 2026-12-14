@@ -2,7 +2,7 @@
 from models import AgentOutput
 
 STOP_REASONS = {
-    "resolved": "resuelto por los agentes",
+    "resolved": "investigación terminada por los agentes",
     "max_rounds": "se alcanzó el máximo de rondas N1/N2",
     "max_graph_steps": "se alcanzó el máximo de pasos",
     "case_timeout": "se agotó el tiempo máximo del caso",
@@ -13,6 +13,7 @@ STOP_REASONS = {
     "agent_failed": "un agente no entregó un resultado válido",
     "auth_error": "Kiro CLI no tiene sesión iniciada",
     "internal_error": "error interno",
+    "interrupted": "la investigación se interrumpió",
 }
 
 EVIDENCE_LABELS = {"observed": "[HECHO]", "inferred": "[INFERENCIA]", "unavailable": "[NO DISPONIBLE]"}
@@ -36,12 +37,16 @@ def _quote_untrusted(text: str, max_chars: int = 3000) -> str:
 
 def _findings(outputs: list[dict], agent: str) -> list[str]:
     lines = []
+    final = outputs[-1] if outputs else None
     for number, item in enumerate((o for o in outputs if o["agent"] == agent), start=1):
         out = item["output"]
         line = (f"- Turno {number}: propuso **{out['classification']}** (confianza {out['confidence']}), "
                 f"decisión `{out['decision']}`. {out['confidence_rationale']}")
         if out.get("message"):
             line += f"\n  - Mensaje ({out['message']['type']}): {out['message']['content']}"
+        # Las recomendaciones de la conclusión final van en su sección; las de turnos anteriores, aquí.
+        if item is not final:
+            line += "".join(f"\n  - Recomendó: {r}" for r in out.get("recommendations", []))
         lines.append(line)
     return lines
 
@@ -51,6 +56,10 @@ def build_report(case: dict, final: AgentOutput | None, outputs: list[dict], sto
     """Arma el informe. case es el resultado de store.get_case."""
     info = case["case"]
     stop_text = STOP_REASONS.get(stop_reason, stop_reason)
+    # Un caso inconcluso o con hipótesis abiertas no está "resuelto": necesita a una persona (auditoría de 16 casos).
+    open_hypotheses = [h for h in (final.hypotheses if final else []) if h.status == "open"]
+    if classification == "INCONCLUSIVE" or open_hypotheses:
+        stop_text += "; requiere revisión humana"
     evidence = final.evidence if final else []
     hypotheses = final.hypotheses if final else []
 
@@ -97,10 +106,10 @@ def build_report(case: dict, final: AgentOutput | None, outputs: list[dict], sto
 
     limitation_texts = list(dict.fromkeys(f"- ({l['source']}) {l['text']}" for l in case["limitations"]))
 
-    # Recomendaciones de todos los turnos (N1 y N2) y acciones de respuesta del N2, sin repetir.
-    recommendations = list(dict.fromkeys(
-        [r for o in outputs for r in o["output"].get("recommendations", [])]
-        + [a for o in n2_outputs for a in o.get("response_actions", [])]))
+    # Solo las de la conclusión final: mezclar turnos daba recomendaciones repetidas o contradictorias
+    # (caso real 16b45d: N1 "mantener en 'new'" y N2 "cerrar como benignas").
+    last = outputs[-1]["output"] if outputs else {}
+    recommendations = list(dict.fromkeys(last.get("recommendations", []) + last.get("response_actions", [])))
     recommendation_lines = [f"- {r}" for r in recommendations]
     if classification == "INCONCLUSIVE":
         recommendation_lines.append("- Revisar el caso manualmente: la evidencia no fue suficiente para concluir.")

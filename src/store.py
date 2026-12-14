@@ -117,6 +117,16 @@ CREATE TABLE IF NOT EXISTS feedback (
     analyst                  TEXT,
     created_at               TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS audit_findings (
+    id         INTEGER PRIMARY KEY,
+    case_id    TEXT NOT NULL REFERENCES cases(id),
+    level      TEXT NOT NULL CHECK (level IN ('rules', 'llm')),
+    severity   TEXT NOT NULL CHECK (severity IN ('high', 'medium', 'low')),
+    code       TEXT NOT NULL,            -- tipo de problema: agent_timeout, contradiction...
+    text       TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 CLASSIFICATIONS = {"TRUE_POSITIVE", "FALSE_POSITIVE", "BENIGN_TRUE_POSITIVE", "INCONCLUSIVE"}
@@ -159,6 +169,24 @@ def create_case(conn, input_raw: str, input_type: str | None = None, dynamic_aut
             (case_id, _now(), input_raw, input_type, int(dynamic_authorized), parent_case_id),
         )
     return case_id
+
+
+def close_stale_cases(conn, older_than_s: int) -> list[str]:
+    """Cierra como "failed" los casos "running" creados hace más de older_than_s segundos.
+
+    Un caso nunca dura más que case_timeout_s; si sigue "running" pasado ese tiempo, el proceso que lo
+    investigaba se cortó (reinicio del servidor o de Kiro) y nadie lo va a cerrar.
+    """
+    limit = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - older_than_s, timezone.utc)
+    stale = [row["id"] for row in conn.execute(
+        "SELECT id FROM cases WHERE status = 'running' AND created_at < ?", (limit.isoformat(timespec="seconds"),))]
+    with conn:
+        for case_id in stale:
+            conn.execute("INSERT INTO limitations (case_id, source, text) VALUES (?, 'system', ?)",
+                         (case_id, "La investigación se interrumpió (el proceso se detuvo antes de terminar) "
+                                   "y el caso se cerró sin resultado. Repetirla con reinvestigate."))
+            conn.execute("UPDATE cases SET status = 'failed', stop_reason = 'interrupted' WHERE id = ?", (case_id,))
+    return stale
 
 
 def close_case(conn, case_id: str, status: str, stop_reason: str | None) -> None:
@@ -346,7 +374,8 @@ def stats(conn) -> dict:
         return {row[0] or "-": row[1] for row in conn.execute(sql)}
 
     runs = conn.execute("SELECT count(DISTINCT case_id), count(*), sum(credits), sum(duration_ms) "
-                        "FROM agent_runs").fetchone()
+                        "FROM agent_runs WHERE agent IN ('n1', 'n2')").fetchone()
+    audit_credits = conn.execute("SELECT sum(credits) FROM agent_runs WHERE agent = 'auditor'").fetchone()[0]
     return {
         "cases_by_status": grouped("SELECT status, count(*) FROM cases GROUP BY status"),
         "stop_reasons": grouped("SELECT stop_reason, count(*) FROM cases GROUP BY stop_reason"),
@@ -355,6 +384,28 @@ def stats(conn) -> dict:
         "cases_with_runs": runs[0],
         "agent_runs": runs[1],
         "credits": round(runs[2] or 0, 3),
+        "audit_credits": round(audit_credits or 0, 3),
         "model_seconds": round((runs[3] or 0) / 1000, 1),
         "tool_calls": grouped("SELECT status, count(*) FROM tool_calls GROUP BY status"),
     }
+
+
+# ---------------------------------------------------------------- Auditoría
+
+
+def replace_audit_findings(conn, case_id: str, level: str, findings: list[dict]) -> None:
+    """Sustituye los hallazgos de un nivel ("rules" o "llm") de un caso: volver a auditar no duplica."""
+    with conn:
+        conn.execute("DELETE FROM audit_findings WHERE case_id = ? AND level = ?", (case_id, level))
+        for f in findings:
+            conn.execute(
+                "INSERT INTO audit_findings (case_id, level, severity, code, text, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (case_id, level, f["severity"], f["code"], f["text"], _now()),
+            )
+
+
+def get_audit_findings(conn, case_id: str | None = None, limit: int = 200) -> list[dict]:
+    """Hallazgos de auditoría, los más graves y recientes primero."""
+    sql = ("SELECT * FROM audit_findings" + (" WHERE case_id = ?" if case_id else "")
+           + " ORDER BY CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, id DESC LIMIT ?")
+    return _rows(conn, sql, ((case_id, limit) if case_id else (limit,)))

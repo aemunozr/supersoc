@@ -55,7 +55,7 @@ LABELS = {
 
 def case_row(case: dict, expected: str, seconds: float | None = None) -> dict:
     """Resume un caso (resultado de store.get_case) para las métricas."""
-    runs = case["agent_runs"]
+    runs = [r for r in case["agent_runs"] if r["agent"] in ("n1", "n2")]    # sin la auditoría
     calls = [(c["tool_id"], c["input_excerpt"]) for run in runs for c in run["tool_calls"]]
     if seconds is None:
         seconds = sum(run["duration_ms"] or 0 for run in runs) / 1000

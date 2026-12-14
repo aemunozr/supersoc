@@ -331,6 +331,23 @@ def enforce_reputation_rule(output: AgentOutput) -> tuple[AgentOutput, str | Non
     return _downgrade(output, reason), reason
 
 
+def enforce_refutations(output: AgentOutput) -> tuple[AgentOutput, str | None]:
+    """Una hipótesis solo se da por refutada con al menos una evidencia observada en contra.
+
+    Si sus evidencias en contra son solo inferencias, datos no disponibles o ninguna, pasa a "unlikely".
+    """
+    weak = [h for h in output.hypotheses if h.status == "refuted"
+            and not any(output.evidence[i].kind == "observed" for i in h.contradicting)]
+    if not weak:
+        return output, None
+    names = {id(h) for h in weak}
+    hypotheses = [h.model_copy(update={"status": "unlikely"}) if id(h) in names else h for h in output.hypotheses]
+    reason = ("Hipótesis marcadas como refutadas sin evidencia observada en contra; pasan a improbables: "
+              + "; ".join(h.statement[:80] for h in weak))
+    return output.model_copy(update={"hypotheses": hypotheses,
+                                     "limitations": output.limitations + [reason]}), reason
+
+
 def enforce_pending_analysis(output: AgentOutput) -> tuple[AgentOutput, str | None]:
     """No se cierra como benigno un caso con archivos, scripts o binarios relevantes sin analizar."""
     if output.classification not in BENIGN_CLASSIFICATIONS or not output.pending_analysis:

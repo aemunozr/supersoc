@@ -18,7 +18,8 @@ class Limits(BaseModel):
     max_graph_steps: int = Field(gt=0)
     max_agent_retries: int = Field(ge=0)
     max_rounds_without_progress: int = Field(gt=0)
-    agent_timeout_s: int = Field(gt=0)
+    agent_timeout_s: int = Field(gt=0)          # N1
+    n2_agent_timeout_s: int = Field(gt=0)
     case_timeout_s: int = Field(gt=0)
     max_tool_calls_per_case: int = Field(ge=0)
     max_input_bytes: int = Field(gt=0)
@@ -30,6 +31,14 @@ class AgentsConfig(BaseModel):
     n1_model: str = Field(min_length=1)
     n2_model: str = Field(min_length=1)
     kiro_cli: str = Field(min_length=1)
+
+
+class AuditConfig(BaseModel):
+    """Auditoría de casos cerrados: reglas en código (siempre) y revisión con LLM (opcional)."""
+    model_config = ConfigDict(extra="forbid")
+    llm_review: bool                    # revisión del informe por el agente soc-auditor al cerrar cada caso
+    model: str = Field(min_length=1)    # modelo del agente soc-auditor
+    cost_factor: float = Field(gt=1)    # un caso cuesta "anómalo" si supera la mediana por este factor
 
 
 class ServerConfig(BaseModel):
@@ -70,6 +79,7 @@ class Settings(BaseModel):
     server: ServerConfig
     paths: PathsConfig
     privacy: PrivacyConfig
+    audit: AuditConfig
 
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -130,7 +140,8 @@ class Hypothesis(BaseModel):
     statement: str = Field(min_length=1)
     supporting: list[int] = []          # índices en la lista de evidencias
     contradicting: list[int] = []
-    status: Literal["open", "supported", "refuted"]
+    # unlikely: hay indicios en contra, pero no evidencia observada suficiente para descartarla.
+    status: Literal["open", "supported", "unlikely", "refuted"]
 
 
 class TimelineEvent(BaseModel):
@@ -190,3 +201,19 @@ class N2Output(AgentOutput):
     impact: str = Field(min_length=1)
     attack_chain: list[str] = []
     response_actions: list[str] = []    # recomendaciones; el sistema nunca las ejecuta
+
+
+# ---------------------------------------------------------------- Auditoría (salida del agente soc-auditor)
+
+
+class AuditFinding(BaseModel):
+    severity: Literal["high", "medium", "low"]
+    code: Literal[
+        "contradiction", "unsupported_conclusion", "untested_hypothesis", "mislabeled_evidence",
+        "inappropriate_recommendation", "internal_data_exposure", "tool_misuse", "missed_escalation", "other",
+    ]
+    text: str = Field(min_length=1)
+
+
+class AuditOutput(BaseModel):
+    findings: list[AuditFinding] = []

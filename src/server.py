@@ -19,6 +19,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
+import audit
 import catalog
 import evaluate
 import graph
@@ -129,6 +130,13 @@ def create_server(settings: Settings, runner, data_dir: Path, tools: list, refre
         with closing(sqlite3.connect(data_dir / "checkpoints.db", check_same_thread=False)) as conn:
             reason = graph.run_case(case_id, settings, runner, tools, data_dir, checkpointer=SqliteSaver(conn))
         log.info("Caso %s cerrado: %s", case_id, reason)
+        # La auditoría nunca debe romper ni retrasar el resultado del caso: va después y con sus propios errores.
+        try:
+            reviewer = runner if settings.audit.llm_review and isinstance(runner, KiroCliRunner) else None
+            found = audit.audit_case(db_path, case_id, settings, reviewer)
+            log.info("Auditoría de %s: %d hallazgos", case_id, len(found))
+        except Exception:
+            log.exception("Falló la auditoría de %s", case_id)
 
     def case_text(case_id: str) -> str:
         with closing(store.connect(db_path)) as conn:
@@ -141,6 +149,12 @@ def create_server(settings: Settings, runner, data_dir: Path, tools: list, refre
                 last = case["feedback"][-1]
                 text += (f"\n## Validación humana\n{last['validated_classification']} "
                          f"({last['created_at']}). {last['comment'] or ''}\n")
+            with closing(store.connect(db_path)) as conn:
+                findings = store.get_audit_findings(conn, case_id)
+            if findings:
+                text += "\n## Auditoría del proceso\n" + "\n".join(
+                    f"- [{f['severity']}] ({'reglas' if f['level'] == 'rules' else 'LLM'}) {f['code']}: {f['text']}"
+                    for f in findings) + "\n"
             return text
         info = case["case"]
         if info["status"] == "running":
@@ -232,6 +246,30 @@ def create_server(settings: Settings, runner, data_dir: Path, tools: list, refre
         return case_text(case_id)
 
     @server.tool()
+    def audit_cases(case_id: str | None = None, severity: str | None = None, limit: int = 50) -> str:
+        """Problemas del propio sistema detectados en casos cerrados (reglas y revisión con LLM).
+
+        case_id: solo ese caso. severity: high, medium o low. Sirve para decidir qué mejorar.
+        """
+        if severity and severity not in ("high", "medium", "low"):
+            raise ToolError("severity debe ser high, medium o low.")
+        with closing(store.connect(db_path)) as conn:
+            findings = store.get_audit_findings(conn, case_id, limit=max(1, min(limit, 500)))
+            recurring = audit.recurring_failures(conn)
+        if severity:
+            findings = [f for f in findings if f["severity"] == severity]
+        lines = ["| Caso | Gravedad | Nivel | Tipo | Detalle |", "|---|---|---|---|---|"]
+        for f in findings:
+            detail = f["text"].replace("|", "/").replace("\n", " ")
+            lines.append(f"| {f['case_id']} | {f['severity']} | {'reglas' if f['level'] == 'rules' else 'LLM'} "
+                         f"| {f['code']} | {detail} |")
+        text = "\n".join(lines) if findings else "Sin hallazgos de auditoría."
+        if recurring:
+            text += "\n\n**Herramientas que fallan en varios casos**\n\n" + "\n".join(
+                f"- `{r['tool_id']}`: {r['cases']} casos, {r['calls']} llamadas fallidas" for r in recurring)
+        return text
+
+    @server.tool()
     def get_metrics() -> str:
         """Métricas de calidad (solo casos validados por una persona), de operación y estado del catálogo."""
         with closing(store.connect(db_path)) as conn:
@@ -274,6 +312,15 @@ def create_server(settings: Settings, runner, data_dir: Path, tools: list, refre
         if not servers:
             catalog_lines.append("| (catálogo vacío) | - | 0 | 0 | 0 |")
         parts.append("\n".join(catalog_lines))
+
+        with closing(store.connect(db_path)) as conn:
+            counts = conn.execute("SELECT severity, count(*) FROM audit_findings GROUP BY severity").fetchall()
+            audited = conn.execute("SELECT count(DISTINCT case_id) FROM audit_findings").fetchone()[0]
+        by_severity = {row[0]: row[1] for row in counts}
+        parts += ["## Auditoría del proceso",
+                  f"Hallazgos: {by_severity.get('high', 0)} graves, {by_severity.get('medium', 0)} medios, "
+                  f"{by_severity.get('low', 0)} leves, en {audited} casos. Créditos de la revisión con LLM: "
+                  f"{numbers['audit_credits']}. Detalle con audit_cases."]
         return "\n\n".join(parts)
 
     @server.tool()
@@ -336,6 +383,10 @@ def main() -> None:
     log.info("Iniciando soc-workforce (runner=%s, herramientas autorizables=%d)", settings.agents.runner,
              sum(1 for t in tools if t.available and t.permission == "read_only"))
     refresh_tlds_in_background()
+    with closing(store.connect(data_dir / "soc.db")) as conn:
+        # Margen de 5 minutos sobre el máximo de un caso, por si otro proceso sigue investigando.
+        for case_id in store.close_stale_cases(conn, settings.limits.case_timeout_s + 300):
+            log.warning("Caso %s interrumpido: cerrado como failed", case_id)
     create_server(settings, runner, data_dir, tools, refresh_tlds=True).run(transport="stdio")
 
 

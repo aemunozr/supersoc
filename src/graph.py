@@ -93,7 +93,8 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
             if remaining_time <= 0:
                 error, last_status = "Se agotó el tiempo máximo del caso.", "case_timeout"
                 break
-            timeout = int(max(1, min(limits.agent_timeout_s, remaining_time)))
+            agent_limit = limits.n2_agent_timeout_s if agent == "n2" else limits.agent_timeout_s
+            timeout = int(max(1, min(agent_limit, remaining_time)))
             budget = turn_budget(used)
             output, runs, error = agents.run_agent(runner, agent, prompt, trusted if budget else [],
                                                    timeout, budget, data_dir / "runs" / case_id)
@@ -235,7 +236,7 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
                 classification, severity, confidence = "INCONCLUSIVE", "informational", "low"
                 rationale = "Ningún agente entregó un resultado válido."
             else:
-                for rule in (rules.enforce_reputation_rule, rules.enforce_min_hypotheses,
+                for rule in (rules.enforce_refutations, rules.enforce_reputation_rule, rules.enforce_min_hypotheses,
                              rules.enforce_pending_analysis):
                     final, reason = rule(final)
                     if reason:

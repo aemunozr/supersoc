@@ -241,7 +241,9 @@ class KiroCliRunner:
         self.external_tools = set(external_tools)
 
     def build_command(self, agent: str, trust_tools: list[str], resume_session: str | None = None) -> list[str]:
-        model = self.settings.agents.n1_model if agent == "n1" else self.settings.agents.n2_model
+        models = {"n1": self.settings.agents.n1_model, "n2": self.settings.agents.n2_model,
+                  "auditor": self.settings.audit.model}
+        model = models[agent]
         executable = shutil.which(self.settings.agents.kiro_cli) or self.settings.agents.kiro_cli
         # kiro-cli 3.10.1 solo autoriza herramientas de Powers con kiro_powers (todas a la vez). La lista
         # concreta la aplica el hook tool_guard.py de soc-n1/soc-n2 con SOC_ALLOWED_TOOLS (ver run).
@@ -281,7 +283,7 @@ class FakeRunner:
 
     def run(self, agent: str, prompt: str, trust_tools: list[str], timeout_s: int, tool_budget: int,
             stream_path: Path, resume_session: str | None = None) -> RunResult:
-        self.calls.append({"agent": agent, "prompt": prompt, "trust_tools": trust_tools,
+        self.calls.append({"agent": agent, "prompt": prompt, "trust_tools": trust_tools, "timeout_s": timeout_s,
                            "tool_budget": tool_budget, "resume_session": resume_session})
         if not self.responses:
             return RunResult(status="error", error="FakeRunner sin más respuestas preparadas")

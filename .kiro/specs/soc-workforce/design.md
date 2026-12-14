@@ -57,7 +57,8 @@ max_rounds = 3
 max_graph_steps = 40
 max_agent_retries = 2
 max_rounds_without_progress = 2
-agent_timeout_s = 300
+agent_timeout_s = 300       # N1
+n2_agent_timeout_s = 600    # N2: el caso real 16b45d agotó 300 s con opus
 case_timeout_s = 1200
 max_tool_calls_per_case = 60
 max_input_bytes = 200000
@@ -261,6 +262,8 @@ Son funciones puras con prueba unitaria cada una:
 | Extractor | Dominios solo con TLD de IANA (`config/iana_tlds.txt`, que el servidor actualiza en segundo plano si tiene más de 24 h, al arrancar y en cada `investigate`; si la descarga falla o no es válida, conserva la anterior), sin fragmentos de nombres con `_`; versiones (`FileVersion: 2.7.0.0`, `Chrome/158.0.0.0`) no son IP; IDs (`AgentId`, `"aid":`, `detector/`) no son hash; namespace XML no es URL | R1.5 |
 | Datos internos a herramientas externas (`tool_guard.internal_data`) | El hook bloquea una llamada a una herramienta `external` cuyos argumentos contengan una IP privada, una IP de `privacy.internal_networks` o un nombre de `privacy.internal_domains`. Antes dependía solo del prompt. Las IP de `privacy.own_public_networks` (salida propia a Internet) sí se pueden consultar fuera y el prompt las marca como de la propia organización | R6.4, R10 |
 | Notas de uso por servidor (`[notes]` de `catalog.toml`) | Indicaciones que el agente ve junto a las herramientas de cada servidor: formato de tiempo de Secure Access, uso de Falcon en modo dinámico, salidas truncadas | R6 |
+| `enforce_refutations(output)` | Una hipótesis "refuted" sin evidencia `observed` en contra pasa a "unlikely" (hallazgo de la auditoría de 16 casos) | R2 |
+| Texto de cierre (`report.py`) | Un caso INCONCLUSIVE o con hipótesis abiertas muestra "requiere revisión humana" | R8.3 |
 | Presupuesto por turno (`graph.turn_budget`) | Cada turno usa como máximo la mitad de las consultas que le quedan al caso. Si un turno lo agota, se le pide una vez, sin herramientas, que concluya con lo obtenido; no se repite el turno | R5.6 |
 | `detect_injection(text)` | Lista corta de patrones ("ignore previous", "system prompt", "you are now", "ejecuta", etc.). Solo registra limitación, no bloquea | R10.2 |
 
@@ -335,6 +338,8 @@ Usa el SDK oficial de Python de Model Context Protocol (paquete `mcp` 2.3.0, rep
 ## 12. Informe (`report.py`)
 
 Es una plantilla Markdown en español con las secciones de R8.3. Cada evidencia se muestra con la etiqueta `[HECHO]`, `[INFERENCIA]` o `[NO DISPONIBLE]` y su origen. Las limitaciones incluyen las del sistema (límites alcanzados, herramientas denegadas o fallidas, posibles inyecciones) además de las que declaran los agentes.
+
+La sección Recomendaciones muestra solo las del turno que cierra el caso (más sus `response_actions` si es el N2). Las recomendaciones de turnos anteriores aparecen en "Hallazgos N1" o "Hallazgos N2" como "Recomendó: …", para que no se mezclen indicaciones superadas con la conclusión final.
 
 ## 13. Evaluación (`evaluate.py`)
 

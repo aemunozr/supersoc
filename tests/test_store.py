@@ -148,6 +148,24 @@ def test_old_database_gets_the_new_column_without_losing_data(tmp_path):
     connection.close()
 
 
+def test_stale_running_cases_are_closed(conn):
+    old = store.create_case(conn, "cortado")
+    with conn:
+        conn.execute("UPDATE cases SET created_at = '2026-01-01T00:00:00+00:00' WHERE id = ?", (old,))
+    recent = store.create_case(conn, "en curso de verdad")
+    finished = store.create_case(conn, "terminado")
+    store.close_case(conn, finished, "closed", "resolved")
+    with conn:
+        conn.execute("UPDATE cases SET created_at = '2026-01-01T00:00:00+00:00' WHERE id = ?", (finished,))
+
+    assert store.close_stale_cases(conn, 1500) == [old]
+    case = store.get_case(conn, old)
+    assert (case["case"]["status"], case["case"]["stop_reason"]) == ("failed", "interrupted")
+    assert "se interrumpió" in case["limitations"][0]["text"]
+    assert store.get_case(conn, recent)["case"]["status"] == "running"
+    assert store.get_case(conn, finished)["case"]["stop_reason"] == "resolved"
+
+
 def test_stats(conn):
     case_id = new_case_with_entity(conn, "evil.com", verdict="TRUE_POSITIVE", feedback="TRUE_POSITIVE")
     store.close_case(conn, case_id, "closed", "resolved")

@@ -80,6 +80,16 @@ def test_n1_recommendations_reach_the_report(tmp_path):
     assert "- Confirmar con el usuario la descarga" in case["verdict"]["report_md"]
 
 
+def test_closure_text_asks_for_human_review_when_not_settled(tmp_path):
+    _, case, _ = run(tmp_path, [ok(out(classification="INCONCLUSIVE"))])
+    assert "| Cierre | investigación terminada por los agentes; requiere revisión humana |" in case["verdict"]["report_md"]
+    hypotheses = [{"statement": "A", "supporting": [0], "status": "supported"}, {"statement": "B", "status": "open"}]
+    _, case, _ = run(tmp_path, [ok(out(hypotheses=hypotheses))])
+    assert "requiere revisión humana" in case["verdict"]["report_md"]
+    _, case, _ = run(tmp_path, [ok(out())])
+    assert "requiere revisión humana" not in case["verdict"]["report_md"]
+
+
 def test_n1_resolves(tmp_path):
     reason, case, fake = run(tmp_path, [ok(out())])
     assert reason == "resolved"
@@ -91,7 +101,7 @@ def test_n1_resolves(tmp_path):
 
 
 def test_n1_escalates_and_n2_resolves(tmp_path):
-    responses = [ok(out("escalate_n2", message=msg("Revisar el proceso hijo"), recommendations=["Aislar HOST-22"])),
+    responses = [ok(out("escalate_n2", message=msg("Revisar el proceso hijo"), recommendations=["Esperar al N2"])),
                  ok(out(n2=True, evidence=[ev("Proceso hijo descarga payload", "input")]))]
     reason, case, fake = run(tmp_path, responses)
     assert reason == "resolved"
@@ -103,8 +113,11 @@ def test_n1_escalates_and_n2_resolves(tmp_path):
     assert fake.calls[0]["trust_tools"] == ["@power-threat-intelligence-gti-agentic/ask_gti_agent"]
     assert "@power-static-analysis-remnux/analyze" in fake.calls[1]["trust_tools"]
     assert "Aislar HOST-22" in case["verdict"]["report_md"]
-    # Las recomendaciones de N1 y N2 se juntan sin repetir.
-    assert case["verdict"]["report_md"].count("Aislar HOST-22") == 1
+    # Recomendaciones: solo las del N2, que cierra; la del N1 queda en sus hallazgos.
+    report_md = case["verdict"]["report_md"]
+    recommendations = report_md.split("## Recomendaciones")[1].split("##")[0]
+    assert "Aislar HOST-22" in recommendations and "Esperar al N2" not in recommendations
+    assert "- Recomendó: Esperar al N2" in report_md.split("## Hallazgos N1")[1].split("##")[0]
     # Lo que encontró el N1 sigue en el informe aunque el N2 cierre el caso.
     assert "powershell codificado lanzado por Word (origen: input, N1)" in case["verdict"]["report_md"]
 
@@ -117,6 +130,12 @@ def test_denied_and_failed_tool_calls_are_limitations(tmp_path):
     assert f"{FALCON_ID} de N1 fue denegada" in text
     assert "@static-analysis/remnux/analyze de N1 falló" in text
     assert GTI_ID not in text
+
+
+def test_each_agent_gets_its_own_timeout(tmp_path):
+    responses = [ok(out("escalate_n2", message=msg("Revisar"))), ok(out(n2=True))]
+    _, _, fake = run(tmp_path, responses, settings(agent_timeout_s=111, n2_agent_timeout_s=222))
+    assert [(c["agent"], c["timeout_s"]) for c in fake.calls] == [("n1", 111), ("n2", 222)]
 
 
 def test_n2_asks_n1_and_n1_resolves(tmp_path):

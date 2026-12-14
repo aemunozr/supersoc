@@ -6,16 +6,17 @@ max_rounds = 3                    # rondas de colaboración N1/N2
 max_graph_steps = 40              # pasos totales del grafo
 max_agent_retries = 2             # reintentos por error técnico de una ejecución
 max_rounds_without_progress = 2   # rondas seguidas sin evidencia nueva
-agent_timeout_s = 300             # por ejecución de agente
+agent_timeout_s = 420             # por ejecución de N1 (una búsqueda NG-SIEM puede tardar hasta 300 s sola)
+n2_agent_timeout_s = 600          # por ejecución de N2 (investiga más a fondo y suele usar un modelo más lento)
 case_timeout_s = 1200             # por caso completo
 max_tool_calls_per_case = 500     # presupuesto de llamadas a herramientas (compartido por N1 y N2); alto a propósito mientras se mide el consumo real
 max_input_bytes = 200000          # tamaño máximo de la entrada
 
 [agents]
 runner = "kiro"                   # "demo" responde sin LLM (no gasta créditos); "kiro" investiga con N1/N2 reales
-# Desarrollo: haiku (barato). Para evaluar calidad: claude-sonnet-5.5 (N1) y claude-opus-5.5 (N2).
-n1_model = "claude-sonnet-5.5"
-n2_model = "claude-opus-5.5"
+# Costo por unidad según kiro-cli: haiku 0,06; sonnet 1,3; opus 2,0. N2 pasó de opus a sonnet para bajar costo.
+n1_model = "claude-haiku-5.5"      # caso 62427a: N1 haiku 0,25 créditos frente a 4,36 con sonnet
+n2_model = "claude-sonnet-5.5"
 kiro_cli = "kiro-cli"             # se busca en el PATH
 
 [server]
@@ -33,3 +34,10 @@ authorized_file_dirs = []         # carpetas desde las que se pueden analizar ar
 internal_domains = []             # dominios internos, por ejemplo "empresa.local"; cubre sus subdominios
 internal_networks = []            # rangos públicos usados dentro de la red (además de RFC1918), en CIDR
 own_public_networks = []          # IP públicas propias de salida a Internet; el agente las ve marcadas como propias
+
+[audit]
+# Auditoría de cada caso al cerrarse. Las reglas corren siempre (sin créditos).
+llm_review = false                # revisión de cada informe por soc-auditor (~0,6 créditos por caso).
+                                  # Apagada: se usa a demanda con src\audit.py tras cambios o cada 15-20 casos.
+model = "claude-sonnet-5.5"       # modelo del agente soc-auditor
+cost_factor = 2.0                 # marca como costoso el caso que supere la mediana por este factor
