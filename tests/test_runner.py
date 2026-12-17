@@ -155,6 +155,18 @@ def test_tool_budget_stops_the_run(tmp_path):
     assert "3 llamadas" in result.error
 
 
+def test_stream_file_gets_a_timestamp_per_event(tmp_path):
+    body = (
+        "import json\n"
+        "print(json.dumps({'type': 'sessionUpdate', 'data': {'sessionId': 's1'}}), flush=True)\n"
+        "print('no es json', flush=True)\n"
+    )
+    runner.execute(fake_cli(tmp_path, body), "", 60, 3, tmp_path / "run.jsonl")
+    first, second = (tmp_path / "run.jsonl").read_text(encoding="utf-8").splitlines()
+    assert json.loads(first)["soc_ts"] > 0 and json.loads(first)["data"]["sessionId"] == "s1"
+    assert second == "no es json"
+
+
 def test_missing_executable_is_an_error(tmp_path):
     result = runner.execute(["no-existe-este-programa-xyz"], "", 5, 5, tmp_path / "run.jsonl")
     assert result.status == "error" and "No se pudo lanzar" in result.error

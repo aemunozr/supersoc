@@ -227,6 +227,15 @@ def test_exhausted_turn_is_asked_to_conclude(tmp_path):
     assert "agotó su presupuesto" in limitations(case)
 
 
+def test_timed_out_turn_concludes_without_starting_over(tmp_path):
+    cut = RunResult(status="timeout", error="Se superó el tiempo", session_id="sess_cut",
+                    tool_calls=[ToolCall(tool_id=GTI_ID, status="completed")])
+    reason, case, fake = run(tmp_path, [cut, ok(out())])
+    assert reason == "resolved" and len(fake.calls) == 2
+    assert fake.calls[1]["resume_session"] == "sess_cut"
+    assert "agotó el tiempo del turno" in limitations(case)
+
+
 def test_exhausted_turn_without_session_is_not_retried(tmp_path):
     cut = RunResult(status="budget_exceeded", error="Se superó el presupuesto")
     reason, _, fake = run(tmp_path, [cut, ok(out()), ok(out())])

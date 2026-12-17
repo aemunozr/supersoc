@@ -23,6 +23,7 @@ class Limits(BaseModel):
     case_timeout_s: int = Field(gt=0)
     max_tool_calls_per_case: int = Field(ge=0)
     max_input_bytes: int = Field(gt=0)
+    max_concurrent_cases: int = Field(gt=0)
 
 
 class AgentsConfig(BaseModel):

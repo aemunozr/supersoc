@@ -19,7 +19,9 @@ concreto usa investigate_domain, get_domain_categorization o search_domain_acros
 "exposure-hunting/falcon-mcp" = """Modo dinámico: primero falcon_search_tools con tool_names=[herramienta] para ver \
 sus parámetros, luego falcon_execute_tool. En NG-SIEM acota el rango de tiempo y el número de filas (head) y comprueba \
 job.parsed_query: una palabra no reconocida se convierte en texto libre sin dar error. Las respuestas de más de \
-30.000 caracteres se truncan: filtra por equipo o proceso en vez de pedir listados amplios."""
+30.000 caracteres se truncan: filtra por equipo o proceso en vez de pedir listados amplios. Cada búsqueda NG-SIEM \
+puede tardar minutos y el turno tiene tiempo limitado: empieza con una ventana de pocas horas alrededor del evento, \
+filtrada por equipo, y amplía a días solo si hace falta (una semana de toda la flota suele cortar el turno)."""
 "exposure-hunting/panos" = """Filtra get_traffic_logs y similares por IP o regla y pide pocos registros: las \
 respuestas de más de 30.000 caracteres se truncan y no se pueden leer completas."""
 

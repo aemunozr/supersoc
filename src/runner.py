@@ -185,11 +185,18 @@ def execute(command: list[str], prompt: str, timeout_s: int, tool_budget: int,
         with open(stream_path, "w", encoding="utf-8") as stream_file:
             for line in process.stdout:
                 lines.append(line)
-                stream_file.write(line)
                 try:
-                    update = _tool_update(json.loads(line))
+                    event = json.loads(line)
                 except ValueError:
+                    stream_file.write(line)
                     continue
+                # kiro-cli no pone hora en los eventos: sin ella no se puede medir cuánto tarda cada consulta.
+                if isinstance(event, dict):
+                    event["soc_ts"] = round(time.time(), 3)
+                    stream_file.write(json.dumps(event, ensure_ascii=False) + "\n")
+                else:
+                    stream_file.write(line)
+                update = _tool_update(event) if isinstance(event, dict) else None
                 if update and _is_real_tool(update.get("title")) and update.get("toolCallId"):
                     seen_calls.add(update["toolCallId"])
                     if len(seen_calls) > tool_budget:

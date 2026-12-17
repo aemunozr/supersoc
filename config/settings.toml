@@ -11,6 +11,7 @@ n2_agent_timeout_s = 600          # por ejecución de N2 (investiga más a fondo
 case_timeout_s = 1200             # por caso completo
 max_tool_calls_per_case = 500     # presupuesto de llamadas a herramientas (compartido por N1 y N2); alto a propósito mientras se mide el consumo real
 max_input_bytes = 200000          # tamaño máximo de la entrada
+max_concurrent_cases = 2          # casos investigándose a la vez; el resto espera. Con 3, los 9 turnos de N1 agotaron el tiempo (2026-12-15)
 
 [agents]
 runner = "kiro"                   # "demo" responde sin LLM (no gasta créditos); "kiro" investiga con N1/N2 reales

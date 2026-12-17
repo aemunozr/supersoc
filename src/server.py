@@ -126,9 +126,19 @@ def create_server(settings: Settings, runner, data_dir: Path, tools: list, refre
                       "add_feedback para validar una clasificación; get_metrics para calidad, costo y catálogo."),
     )
 
+    # Las fuentes (NG-SIEM sobre todo) se vuelven lentas con muchos casos a la vez: el resto espera turno.
+    # El tiempo del caso empieza a contar en run_case, así que la espera no le resta tiempo.
+    slots = threading.Semaphore(settings.limits.max_concurrent_cases)
+
     def run_in_background(case_id: str) -> None:
-        with closing(sqlite3.connect(data_dir / "checkpoints.db", check_same_thread=False)) as conn:
-            reason = graph.run_case(case_id, settings, runner, tools, data_dir, checkpointer=SqliteSaver(conn))
+        if not slots.acquire(blocking=False):
+            log.info("Caso %s en espera: hay %d casos en curso", case_id, settings.limits.max_concurrent_cases)
+            slots.acquire()
+        try:
+            with closing(sqlite3.connect(data_dir / "checkpoints.db", check_same_thread=False)) as conn:
+                reason = graph.run_case(case_id, settings, runner, tools, data_dir, checkpointer=SqliteSaver(conn))
+        finally:
+            slots.release()
         log.info("Caso %s cerrado: %s", case_id, reason)
         # La auditoría nunca debe romper ni retrasar el resultado del caso: va después y con sus propios errores.
         try:

@@ -108,6 +108,10 @@ def build_graph(settings: Settings, runner, tools: list[Tool], data_dir: Path, c
                     store.add_limitation(conn, case_id, "system",
                                          f"{agent.upper()} agotó su presupuesto de {budget} llamadas en este turno"
                                          + ("; se le pidió concluir con lo obtenido." if len(runs) > 1 else "."))
+                if runs[0].status == "timeout" and len(runs) > 1:
+                    store.add_limitation(conn, case_id, "system",
+                                         f"{agent.upper()} agotó el tiempo del turno ({timeout} s); se le pidió "
+                                         "concluir con lo obtenido y la consulta en curso quedó sin resultado.")
                 for run in runs:
                     for call in run.tool_calls:
                         if call.status != "completed":

@@ -270,3 +270,38 @@ def test_get_metrics_with_validation_and_catalog(tmp_path):
     _, text = call(srv, "get_metrics")
     assert "| Falsos positivos (dijo TP y no lo era) | 1 |" in text
     assert "| threat-intelligence/gti-agentic | N1, N2 | 1 | 0 | 1/1 |" in text
+
+
+def test_concurrent_cases_are_capped(tmp_path):
+    import threading
+
+    class SlowRunner:
+        """Cuenta cuántos agentes corren a la vez."""
+        def __init__(self):
+            self.lock, self.running, self.peak = threading.Lock(), 0, 0
+
+        def run(self, *args, **kwargs):
+            with self.lock:
+                self.running += 1
+                self.peak = max(self.peak, self.running)
+            time.sleep(0.5)
+            with self.lock:
+                self.running -= 1
+            return ok()
+
+    base = settings(tmp_path, sync_wait_s=0)
+    capped = base.model_copy(update={"limits": base.limits.model_copy(update={"max_concurrent_cases": 2})})
+    runner, data_dir = SlowRunner(), tmp_path / "data"
+    srv = server.create_server(capped, runner, data_dir, [])
+    for i in range(5):
+        assert not call(srv, "investigate", input=f"alerta {i} 8.8.8.{i}")[0]
+
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        with closing(store.connect(data_dir / "soc.db")) as conn:
+            statuses = [c["status"] for c in store.search_cases(conn, limit=10)]
+        if len(statuses) == 5 and "running" not in statuses:
+            break
+        time.sleep(0.2)
+    assert statuses == ["closed"] * 5
+    assert runner.peak == 2

@@ -13,7 +13,7 @@ Documentos de referencia: `.kiro/specs/soc-workforce/` (requisitos, diseño, tar
 - Catálogo `config/catalog.toml`: 335 herramientas de 11 servidores (267 `read_only`, 68 `write`, ninguna `unknown`). Las `write` nunca se autorizan (sin contención en v1). Tabla `[notes]` con indicaciones de uso por servidor.
 - Auditor de casos (`src/audit.py`): reglas en código al cerrar cada caso (sin créditos); revisión con LLM a demanda.
 - Lista de TLD de IANA (`config/iana_tlds.txt`) actualizada a diario por el servidor.
-- 286 pruebas en verde: `.venv\Scripts\python -m pytest -q` (no usan kiro-cli ni MCP reales).
+- 290 pruebas en verde: `.venv\Scripts\python -m pytest -q` (no usan kiro-cli ni MCP reales).
 
 ## Configuración vigente (`config/settings.toml`)
 
@@ -41,6 +41,15 @@ Funcionan: GTI, Falcon (detecciones, hosts, intel, NG-SIEM), Cisco Secure Access
 - Auditoría con LLM de 16 casos (10 créditos): problemas repetidos de etiquetar interpretaciones como hechos, refutar hipótesis con pruebas débiles y cerrar como benigno con hipótesis abiertas. Se corrigieron con reglas de prompt, `enforce_refutations` (estado `unlikely`) y el texto "requiere revisión humana".
 
 ## Cambios recientes sin probar con kiro-cli real
+
+Prueba del 2026-12-15 con 3 casos en paralelo (base limpia, copia en `data/backup-20261215/`): los 9 turnos de N1 agotaron los 420 s y los 3 casos cerraron `agent_failed`. Falcon y NG-SIEM respondían; el tiempo se iba en el trabajo y cada reintento empezaba de cero. Cambios:
+
+- Timeout de un turno: se reanuda la sesión (`--resume-id`) y se pide concluir sin herramientas en 180 s (`agents.CONCLUDE_TIMEOUT_S`), en vez de repetir la investigación.
+- `limits.max_concurrent_cases = 2`: el resto de casos espera turno (semáforo en `server.py`); la espera no consume `case_timeout_s`.
+- Los streams guardan la hora de cada evento (`soc_ts`), para medir cuánto tarda cada consulta.
+- Nota de Falcon en `catalog.toml`: empezar NG-SIEM con ventanas de pocas horas filtradas por equipo.
+
+Anteriores:
 
 - Elementos pendientes marcados `[analizable]` / `[requiere recolección]`: si todos requieren recolección, el caso no pasa al N2 (ahorro de ~4 créditos).
 - Cierre de casos colgados al arrancar el servidor (`stop_reason = interrupted`).

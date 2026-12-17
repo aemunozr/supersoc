@@ -209,21 +209,34 @@ CONCLUDE_PROMPT = (
     "Responde ahora solo con el bloque ```json final usando lo que ya obtuviste, y añade en \"limitations\" "
     "qué quedó sin consultar por falta de presupuesto.")
 
+TIMEOUT_CONCLUDE_PROMPT = (
+    "Se agotó el tiempo de este turno y se cortó la consulta que estaba en curso. No llames más herramientas. "
+    "Responde ahora solo con el bloque ```json final usando lo que ya obtuviste, y añade en \"limitations\" "
+    "qué quedó sin consultar por falta de tiempo.")
+
+# Tiempo para concluir tras un corte: solo redacta la respuesta, sin herramientas.
+CONCLUDE_TIMEOUT_S = 180
+
 
 def run_agent(runner, agent: str, prompt: str, trust_tools: list[str], timeout_s: int,
               tool_budget: int, stream_dir: Path) -> tuple[AgentOutput | None, list[RunResult], str | None]:
     """Ejecuta el agente y valida su respuesta, con una única corrección si el formato falla.
 
-    Si el agente agota su presupuesto a mitad del turno, se le pide (una vez) que concluya sin herramientas.
+    Si el agente agota su presupuesto o su tiempo a mitad del turno, se le pide (una vez) que concluya sin
+    herramientas, reanudando su sesión.
 
     Devuelve (salida validada o None, todas las ejecuciones realizadas, motivo del fallo o None).
     """
     first = runner.run(agent, prompt, trust_tools, timeout_s, tool_budget,
                        stream_dir / f"{agent}-{secrets.token_hex(4)}.jsonl")
     runs = [first]
+    retry_timeout = timeout_s
     if first.status == "budget_exceeded" and first.session_id:
         # Se cortó a mitad del turno: en vez de perder lo investigado, se pide concluir sin más herramientas.
         retry_prompt = CONCLUDE_PROMPT
+    elif first.status == "timeout" and first.session_id:
+        # Sin esto, el reintento empezaba de cero y repetía las mismas consultas hasta volver a cortarse.
+        retry_prompt, retry_timeout = TIMEOUT_CONCLUDE_PROMPT, min(timeout_s, CONCLUDE_TIMEOUT_S)
     elif first.status != "ok":
         return None, runs, first.error or first.status
     else:
@@ -235,7 +248,7 @@ def run_agent(runner, agent: str, prompt: str, trust_tools: list[str], timeout_s
             return None, runs, f"{error} (no se puede pedir corrección: falta el identificador de sesión)"
         retry_prompt = correction_prompt(error)
 
-    second = runner.run(agent, retry_prompt, [], timeout_s, 0,
+    second = runner.run(agent, retry_prompt, [], retry_timeout, 0,
                         stream_dir / f"{agent}-{secrets.token_hex(4)}-fix.jsonl", resume_session=first.session_id)
     runs.append(second)
     if second.status != "ok":

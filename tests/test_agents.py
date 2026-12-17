@@ -155,6 +155,16 @@ def test_budget_exceeded_is_asked_to_conclude(tmp_path):
     assert fake.calls[1]["trust_tools"] == [] and "No llames más herramientas" in fake.calls[1]["prompt"]
 
 
+def test_timeout_resumes_the_session_to_conclude(tmp_path):
+    cut = RunResult(status="timeout", error="tiempo", session_id="sess_cut")
+    fake = FakeRunner([cut, ok(answer(VALID))])
+    output, runs, error = agents.run_agent(fake, "n1", "p", ["@x"], 420, 5, tmp_path)
+    assert output is not None and error is None and len(runs) == 2
+    assert fake.calls[1]["resume_session"] == "sess_cut" and fake.calls[1]["trust_tools"] == []
+    assert fake.calls[1]["timeout_s"] == agents.CONCLUDE_TIMEOUT_S
+    assert "falta de tiempo" in fake.calls[1]["prompt"]
+
+
 @pytest.mark.parametrize("status", ["auth_error", "timeout", "error", "budget_exceeded"])
 def test_failed_run_is_not_corrected(tmp_path, status):
     fake = FakeRunner([RunResult(status=status, error="motivo")])
